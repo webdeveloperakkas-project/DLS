@@ -264,3 +264,25 @@ body{background:var(--dla-lavender);color:var(--dla-ink)}
 /* DLA ocean-blue brand system; yellow is reserved for search actions */
 :root{--dla-lavender:#F2F9FC;--dla-lavender-strong:#E7F5FA;--dla-purple:#258FC0;--dla-blue:#15A3D6;--dla-green:#15A3D6;--dla-deep-green:#0877A5;--dla-ink:#243746;--dla-muted:#71818A;--dla-border:#DCEEF5}
 body{background:#F2F9FC;color:#243746}.hero-section{background:radial-gradient(ellipse at 55% 25%,#FFFFFF 0,#EFF8FC 72%)}.hero-copy h1 em,.section-heading h2 em,.center-heading h2 em,.provider-feature-copy h3 em,.provider-cta h2 em,.about-copy h2 em{color:#A9E5F7}.section-eyebrow,.eyebrow,.jobs-eyebrow{color:#0877A5}.section-heading h2 em,.center-heading h2 em,.text-link{color:#15A3D6}.service-icon,.icon-lavender,.icon-dark{background:#E7F5FA;color:#0877A5}.provider-feature{background:linear-gradient(120deg,#0877A5 0%,#168FC0 58%,#42ADD2 100%);box-shadow:0 18px 42px rgba(21,126,170,.16)}.light-button{background:#fff;color:#0877A5}.step-number,.step-icon,.about-mark span,.about-copy h2 em{color:#258FC0}.provider-cta{background:linear-gradient(115deg,#E4F3F9,#F2F9FC 65%,#E5F4F8);border-color:#DCEEF5}.find-jobs-page{background:linear-gradient(180deg,#FAFCFD,#F2F9FC)}.jobs-search-box>span,.jobs-map-top>span{color:#258FC0}.jobs-results-head button{background:#EAF6FB;color:#0877A5}.job-card.is-selected{border-left-color:#258FC0}.job-card-category{background:#EAF6FB;color:#0877A5}.jobs-filter-submit,.hero-search-submit{background:#F5D66B;color:#253746;box-shadow:0 5px 14px rgba(205,164,43,.16)}.jobs-filter-submit:hover,.hero-search-submit:hover{background:#EFC84D;color:#253746}.hero-search .search-heading span{color:#0877A5}.search-symbol,.location-symbol{color:#15A3D6}.job-map-marker{background:#15A3D6}
+
+
+/* DLA hero search panel: recolor only the outer panel; keep input fields white. */
+.hero-photo .hero-search{
+  background:#15A3D6;
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 16px 38px rgba(0,0,0,.22);
+}
+.hero-photo .hero-search .search-heading span{color:rgba(255,255,255,.88)}
+.hero-photo .hero-search .search-heading strong{color:#fff}
+.hero-photo .hero-search .hero-popular>span{color:rgba(255,255,255,.92)}
+.hero-photo .hero-search .hero-popular button{
+  background:#fff;
+  border-color:rgba(255,255,255,.82);
+  color:#0877A5;
+}
+.hero-photo .hero-search .hero-popular button:hover{
+  background:#E7F5FA;
+  border-color:#fff;
+  color:#0877A5;
+}
+.hero-photo .hero-search .location-feedback{color:rgba(255,255,255,.92)}
