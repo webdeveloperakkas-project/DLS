@@ -14,8 +14,12 @@ async function start(){
     $("#login-notice").textContent="Supabase client/config was not loaded. Refresh the page; if this continues, check the Supabase CDN connection and config/supabase.js.";
     return;
   }
-  db=window.supabase.createClient(config.url,config.anonKey,{auth:{storageKey:"dla-admin-auth-v1"}});
-  const {data:{session},error}=await db.auth.getSession();
+  db=window.supabase.createClient(config.url,config.anonKey,{auth:{storageKey:"dla-admin-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  const sessionCheck=await Promise.race([
+    db.auth.getSession(),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error("Supabase session check timed out. Please reload the page; if it repeats, check browser privacy extensions or blocked storage.")),10000))
+  ]);
+  const {data:{session},error}=sessionCheck;
   if(error) throw error;
   if(session){
     const {data:allowed,error:roleError}=await db.from("dla_admins").select("user_id").eq("user_id",session.user.id).maybeSingle();
