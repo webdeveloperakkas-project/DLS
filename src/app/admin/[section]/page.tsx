@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 const sections=["header","footer","services","media","operations"];
 export function generateStaticParams(){return sections.map(section=>({section}));}
