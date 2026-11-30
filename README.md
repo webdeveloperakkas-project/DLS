@@ -1,41 +1,56 @@
-# DLS — Life & Daily Assistance
+# DLA — Daily Life Assistant
 
-DLS is a Next.js App Router application prepared for Cloudflare Workers using the OpenNext adapter.
+DLA (Daily Life Assistant) is a Next.js App Router application for discovering personal, practical and family assistance. The GitHub repository remains the source of truth; the project is prepared for Cloudflare Workers through the OpenNext adapter.
 
-## Hosting target
+## Project direction
 
-**Cloudflare Workers** is the planned production host. GitHub remains the source-code repository and deployment trigger.
+- Brand: **DLA — Daily Life Assistant**
+- Framework: Next.js App Router, React, TypeScript and Tailwind CSS
+- Planned data and authentication: Supabase with Row Level Security
+- Planned media uploads: signed Cloudinary uploads
+- Production hosting: Cloudflare Workers
+- Source control: GitHub
 
-## Manual Cloudflare setup
+## Development workflow
 
-The Cloudflare setup is performed manually by the account owner in the Cloudflare Dashboard. No ChatGPT browser setup or ChatGPT Cloudflare API connection is required.
+All ongoing work should happen on a development branch and be reviewed through a pull request. Keep `main` unchanged until the website has been reviewed and the release is approved.
 
-Follow the Bengali step-by-step guide in **[cloudflare/README.md](cloudflare/README.md)**.
+Cloudflare Builds are currently disabled in the dashboard to avoid automatic deployments during development. GitHub remains connected. This means a GitHub commit updates source code only; it does not create a live website preview or deploy the Worker.
 
-Deployment configuration:
+A GitHub Actions workflow may run code checks and a production build without deploying to Cloudflare. A successful build is a code validation result, not a live preview.
+
+## Cloudflare production configuration
+
+The planned Cloudflare configuration is:
+
 - Repository: `webdeveloperexpertbd-wq/DLS`
 - Production branch: `main`
 - Root directory: `/`
 - Build command: `npx opennextjs-cloudflare build`
 - Deploy command: `npx opennextjs-cloudflare deploy`
-- Wrangler config: `wrangler.jsonc`
+- Wrangler configuration: `wrangler.jsonc`
 
-Cloudflare should provide a `*.workers.dev` URL after the first successful deployment. A successful GitHub commit alone does not mean the site is already deployed.
+Do not merge the development pull request or re-enable Cloudflare Builds for production until the release has been reviewed and approved.
 
-## Local development
+## Application readiness
+
+The current work includes the public-facing DLA page structure and design system. Several product capabilities still require implementation before launch:
+
+- Supabase authentication, email verification and account recovery
+- Server-side authorization and protected admin routes
+- Persistent CMS content and media management
+- Provider profiles, verification workflows and availability
+- Booking lifecycle, family permissions and notifications
+- Payments, refunds and service-area rules
+- Privacy, terms, support and operational policies
+
+Login, registration and CMS interfaces must remain clearly marked as unavailable until their secure backend workflows are connected. Never commit API tokens, service-role keys, passwords or other secrets to this repository.
+
+## Local commands
 
 - `npm install`
 - `npm run dev`
-- Cloudflare preview: `npm run preview`
+- `npm run lint`
+- `npm run build`
 
-## Environment variables
-
-Configure application environment variables in the Cloudflare Worker settings (Settings → Variables and Secrets). Add Supabase public URL and publishable/anon key only when the app is ready to use them. Keep service-role keys, Cloudinary API secrets, payment secrets, and other privileged credentials as server-side secrets only. Never commit secrets to GitHub.
-
-## Important current status
-
-The Admin routes are an initial UI scaffold, not a production CMS yet. Supabase authentication, server-side admin authorization, persistent content CRUD, upload signing, booking/payment workflows, and provider verification still need implementation. Do not expose sensitive data or allow public admin access until authentication and authorization policies are complete.
-
-## Hosting status
-
-The repository is configured for Cloudflare Workers, but the live deployment must still be completed and verified in the Cloudflare Dashboard. Do not disable the legacy GitHub Pages configuration or delete its URL until the Cloudflare deployment is confirmed working.
+Cloudflare preview and deployment commands are documented in [cloudflare/README.md](cloudflare/README.md). The account owner performs final Cloudflare dashboard configuration manually.
