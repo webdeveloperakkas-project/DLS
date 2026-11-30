@@ -9,6 +9,26 @@
       const url = media[slot];
       if (typeof url === "string" && /^https:\/\//i.test(url)) document.documentElement.style.setProperty(cssVar, `url("${url.replace(/["\\\\]/g, "")}")`);
     });
+    const cmsConfig = window.DLA_SUPABASE_CONFIG || {};
+    if (cmsConfig.url && cmsConfig.anonKey && window.supabase) {
+      try {
+        const client = window.supabase.createClient(cmsConfig.url, cmsConfig.anonKey);
+        const { data: managedMedia } = await client.from("dla_media").select("slot,public_url");
+        const cssSlots = { "hero-cover": "--dla-hero-image", "hero-post-service": "--dla-post-image", "hero-book-service": "--dla-book-image", "hero-book-assistant": "--dla-assistant-image" };
+        (managedMedia || []).forEach(item => {
+          const cssVar = cssSlots[item.slot];
+          if (cssVar && /^https:\/\//i.test(item.public_url || "")) document.documentElement.style.setProperty(cssVar, `url("${item.public_url.replace(/["\\\\]/g, "")}")`);
+        });
+        const { data: content } = await client.from("dla_site_content").select("content_key,content_value").eq("published", true);
+        const contentMap = Object.fromEntries((content || []).map(item => [item.content_key, item.content_value]));
+        const title = mount.querySelector(".hero-copy h1");
+        const subtitle = mount.querySelector(".hero-copy p");
+        const searchTitle = mount.querySelector(".search-heading strong");
+        if (title && contentMap.hero_title) title.textContent = contentMap.hero_title;
+        if (subtitle && contentMap.hero_subtitle) subtitle.textContent = contentMap.hero_subtitle;
+        if (searchTitle && contentMap.search_title) searchTitle.textContent = contentMap.search_title;
+      } catch (error) { console.warn("DLA CMS homepage settings unavailable:", error); }
+    }
     const form = mount.querySelector("#service-search");
     const serviceInput = form.elements.service;
     const locationInput = form.elements.location;
