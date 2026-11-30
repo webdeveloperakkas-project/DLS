@@ -239,11 +239,13 @@ body{background:var(--dla-lavender);color:var(--dla-ink)}
 @media(min-width:761px){.hero-search{bottom:9px}}
 
 
-/* Hero alignment: make the main visual match the full three-card column height */
+/* Hero alignment: match the exact three-card image stack and lower the search panel */
 @media(min-width:761px){
   .hero-inner{align-items:stretch}
-  .hero-side{min-height:545px}
-  .hero-main{height:545px;min-height:545px}
-  .hero-photo{height:100%;min-height:545px}
-  .hero-search{bottom:22px}
+  .hero-side{min-height:0;gap:13px;padding:2px 0}
+  .quick-card{width:100%;aspect-ratio:3/2;flex:0 0 auto}
+  /* 265px card width at 3:2 = 176.67px each; three cards + two 13px gaps + 4px rail padding = 560px total. */
+  .hero-main{height:556px;min-height:556px;margin:2px 0}
+  .hero-photo{height:100%;min-height:556px}
+  .hero-search{bottom:8px}
 }
