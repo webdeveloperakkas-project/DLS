@@ -1,5 +1,6 @@
 <header class="site-header">
   <div class="header-inner">
+    <button class="mobile-menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
     <a class="brand" href="/" aria-label="DLA home">
       <span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5 35.5 12.4v15.2L20 36.5 4.5 27.6V12.4L20 3.5Z" fill="currentColor" opacity=".13"/><path d="M12 20.4 17.2 25.5 28.5 14.2" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 3.5 35.5 12.4v15.2L20 36.5 4.5 27.6V12.4L20 3.5Z" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
       <span class="brand-copy"><strong>DLA</strong><small>DAILY LIFE ASSISTANT</small></span>
@@ -38,9 +39,9 @@
       </label>
       <div class="mobile-header-auth"><a class="mobile-login-link" href="#login">Log in</a><a class="mobile-signup-link" href="#signup">Sign up</a></div>
     </div>
-    <button class="mobile-menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
-  <div class="mobile-panel" hidden>
+  <button class="mobile-panel-backdrop" type="button" aria-label="Close menu"></button>
+  <div class="mobile-panel" aria-hidden="true">
     <div class="mobile-panel-top"><span>Explore DLA</span><button class="mobile-close" type="button" aria-label="Close menu">×</button></div>
     <button class="mobile-category-trigger" type="button" aria-expanded="false">Categories <span>＋</span></button>
     <div class="mobile-category-list" hidden>

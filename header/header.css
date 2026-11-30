@@ -37,3 +37,22 @@ body{background:var(--dla-lavender);color:var(--ink)}.site-header{background:rgb
   .mobile-signup-link{padding:7px 8px;font-size:9px}
   .mobile-menu-toggle{width:32px;height:32px;flex-basis:32px}
 }
+
+/* Mobile navigation: left-side trigger and smooth off-canvas drawer */
+@media(max-width:860px){
+  .header-inner{justify-content:flex-start}
+  .mobile-menu-toggle{order:0;margin:0 3px 0 0;flex:0 0 34px}
+  .brand{order:1}
+  .mobile-header-actions{order:2;margin-left:auto}
+  .mobile-panel-backdrop{display:block;position:fixed;inset:72px 0 0;border:0;background:rgba(21,34,27,.34);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility .32s ease;z-index:58}
+  .mobile-panel{display:flex;position:fixed;top:72px;left:0;right:auto;bottom:0;width:min( min(86vw,360px), 100%);height:calc(100dvh - 72px);max-height:none;overflow-y:auto;border:0;border-top:1px solid var(--line);border-radius:0 18px 0 0;box-shadow:12px 0 40px rgba(22,63,43,.16);transform:translateX(-105%);visibility:hidden;pointer-events:none;transition:transform .36s cubic-bezier(.22,.75,.25,1),visibility .36s ease;z-index:59;will-change:transform}
+  .mobile-panel[hidden]{display:flex}
+  .mobile-panel.is-open{transform:translateX(0);visibility:visible;pointer-events:auto}
+  .mobile-panel-backdrop.is-open{opacity:1;visibility:visible;pointer-events:auto}
+}
+@media(max-width:390px){
+  .mobile-menu-toggle{margin-right:1px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mobile-panel,.mobile-panel-backdrop{transition:none!important}
+}
