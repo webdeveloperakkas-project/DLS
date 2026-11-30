@@ -171,3 +171,44 @@ body{background:var(--dla-lavender);color:var(--dla-ink)}
   .search-field,.search-location{min-height:40px}
   .hero-search-submit{min-height:40px}
 }
+
+
+/* DLA hero backdrop — inspired by the teal/aqua palette of the Photo Gallery reference */
+.hero-section{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 8% 12%,rgba(19,176,170,.16) 0,rgba(19,176,170,0) 34%),
+    radial-gradient(ellipse at 94% 78%,rgba(8,125,121,.13) 0,rgba(8,125,121,0) 36%),
+    linear-gradient(118deg,#eaf9f7 0%,#f3fbfa 48%,#e5f5f2 100%);
+}
+.hero-section:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:440px;height:440px;
+  left:-190px;top:-245px;
+  border:1px solid rgba(8,125,121,.18);
+  border-radius:42% 58% 61% 39% / 43% 38% 62% 57%;
+  transform:rotate(-24deg);
+  box-shadow:0 0 0 22px rgba(19,176,170,.035),0 0 0 52px rgba(8,125,121,.025),0 0 0 86px rgba(19,176,170,.02);
+  pointer-events:none;
+}
+.hero-section:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:310px;height:310px;
+  right:-125px;bottom:-190px;
+  border:1px solid rgba(8,125,121,.2);
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,rgba(19,176,170,.13),rgba(19,176,170,0) 68%);
+  box-shadow:0 0 0 24px rgba(19,176,170,.045),0 0 0 58px rgba(8,125,121,.025);
+  pointer-events:none;
+}
+.hero-inner,.hero-bottom-note{position:relative;z-index:1}
+@media(max-width:760px){
+  .hero-section:before{width:290px;height:290px;left:-165px;top:-190px}
+  .hero-section:after{width:210px;height:210px;right:-125px;bottom:-135px}
+}
