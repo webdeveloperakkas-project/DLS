@@ -286,3 +286,12 @@ body{background:#F2F9FC;color:#243746}.hero-section{background:radial-gradient(e
   color:#0877A5;
 }
 .hero-photo .hero-search .location-feedback{color:rgba(255,255,255,.92)}
+
+
+/* Reduce excess space below the hero section by approximately 50%. */
+@media(min-width:761px){
+  .hero-section{padding-bottom:14px}
+}
+@media(max-width:760px){
+  .hero-section{padding-bottom:12px}
+}
