@@ -36,11 +36,15 @@
     currentUser = user || null;
     const desktop = document.querySelector(".header-actions");
     const mobile = document.querySelector(".mobile-panel-actions");
+    const mobileTop = document.querySelector(".mobile-header-auth");
     const name = user?.user_metadata?.full_name || user?.email?.split("@")[0] || "My account";
     const html = user
       ? `<span class="login-link" aria-label="Signed in">Hi, ${esc(name)}</span><button class="signup-button" type="button" data-dla-logout>Log out</button>`
       : `<a class="login-link" href="#login">Log in</a><a class="signup-button" href="#signup">Sign up <span>↗</span></a>`;
     if (desktop) { const lang=desktop.querySelector(".language-switch"); desktop.innerHTML=""; if(lang)desktop.append(lang); desktop.insertAdjacentHTML("beforeend",html); }
+    if (mobileTop) mobileTop.innerHTML = user ? ( 
+      `<span class="mobile-login-link" aria-label="Signed in">Hi, ${esc(name)}</span><button class="mobile-signup-link" type="button" data-dla-logout>Log out</button>`
+    ) : '<a class="mobile-login-link" href="#login">Log in</a><a class="mobile-signup-link" href="#signup">Sign up</a>';
     if (mobile) mobile.innerHTML = user ? `<span class="login-link">Signed in as ${esc(name)}</span><button class="signup-button" type="button" data-dla-logout>Log out</button>` : '<a href="#login">Log in</a><a class="signup-button" href="#signup">Sign up ↗</a>';
     document.querySelectorAll("[data-dla-logout]").forEach(button => button.addEventListener("click", async () => {
       if (!db) return;
