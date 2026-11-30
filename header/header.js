@@ -4,6 +4,14 @@
   fetch("header/header.html").then(r => { if (!r.ok) throw new Error("Header could not be loaded"); return r.text(); }).then(async html => {
     mount.innerHTML = html;
     const trigger = mount.querySelector(".category-trigger");
+    const mobileLanguage = mount.querySelector(".mobile-language-select");
+    const languageOptions = [
+      ["en","🇬🇧 English"],["bn","🇧🇩 বাংলা"],["hi","🇮🇳 हिन्दी"],["zh","🇨🇳 中文"],["ja","🇯🇵 日本語"],["ko","🇰🇷 한국어"],["ar","🇸🇦 العربية"],["es","🇪🇸 Español"],["fr","🇫🇷 Français"],["de","🇩🇪 Deutsch"],["pt","🇧🇷 Português"],["ru","🇷🇺 Русский"],["id","🇮🇩 Bahasa Indonesia"],["tr","🇹🇷 Türkçe"],["th","🇹🇭 ไทย"]
+    ];
+    if (mobileLanguage) {
+      mobileLanguage.value = localStorage.getItem("dla-language") || "en";
+      mobileLanguage.addEventListener("change", () => localStorage.setItem("dla-language", mobileLanguage.value));
+    }
     const config = window.DLA_SUPABASE_CONFIG || {};
     let cmsClient = null;
     const safe = value => { const node = document.createElement('span'); node.textContent = String(value || ''); return node.innerHTML; };
@@ -22,6 +30,15 @@
           mobileList.innerHTML = categories.map(c => `<a href="${safe(c.href || "#services")}">${safe(c.name)}</a>`).join("");
         }
         if (languages?.length) {
+          if (mobileLanguage) {
+            const available = languages.map(l => [l.code, (l.native_name || l.name)]);
+            mobileLanguage.innerHTML = available.map(([code,label]) => {
+              const found = languageOptions.find(item => item[0] === code);
+              return `<option value="${safe(code)}">${found ? found[1] : safe(label)}</option>`;
+            }).join("");
+            mobileLanguage.value = languages.some(l => l.code === (localStorage.getItem("dla-language") || "en"))
+              ? (localStorage.getItem("dla-language") || "en") : languages[0].code;
+          }
           const button = mount.querySelector(".language-switch");
           const current = localStorage.getItem("dla-language") || languages.find(l => l.code === "en")?.code || languages[0].code;
           const selected = languages.find(l => l.code === current) || languages[0];

@@ -7,3 +7,33 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* DLA global international palette */
 body{background:var(--dla-lavender);color:var(--ink)}.site-header{background:rgba(255,255,255,.96);border-bottom-color:#e9e2f0}.brand-mark{color:var(--green)}.brand-copy strong{color:var(--deep)}.nav-link:hover,.login-link:hover{color:var(--dla-purple)}.mega-menu{border-color:#e9e2f0;box-shadow:0 22px 60px rgba(76,55,101,.13)}.mega-item:hover{background:#f5f2fa}.mini-icon{background:#eee8f7;color:var(--dla-purple)}.eyebrow{color:var(--dla-purple)}.language-globe{color:var(--dla-purple)}.signup-button{background:var(--green);box-shadow:0 5px 13px rgba(21,156,101,.15)}.signup-button:hover{background:var(--deep)}.mobile-menu-toggle span{background:var(--dla-purple)}.mobile-panel-top{color:var(--dla-purple)}.mobile-close{background:#f1ebf8;color:var(--dla-purple)}.mobile-panel-actions .signup-button{background:var(--green)}.mobile-language{background:#f5f2fa;color:var(--dla-purple)}
+
+/* Compact mobile header actions: language, auth and menu stay beside the brand */
+.mobile-header-actions{display:none}
+@media(max-width:860px){
+  .header-inner{gap:8px;padding:0 12px}
+  .brand{gap:7px}
+  .brand-mark{width:34px;height:34px}
+  .brand-copy strong{font-size:21px}
+  .brand-copy small{font-size:6px;letter-spacing:1px}
+  .mobile-header-actions{display:flex;align-items:center;gap:9px;margin-left:auto;min-width:0}
+  .mobile-language-wrap{display:flex;align-items:center;gap:3px;color:var(--dla-purple);font-size:15px;min-width:0}
+  .mobile-language-select{width:75px;max-width:75px;border:0;background:transparent;color:#4b5b51;font:600 10px "DM Sans","Hind Siliguri",sans-serif;outline:none;padding:5px 0;appearance:auto}
+  .mobile-header-auth{display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .mobile-login-link{font-size:10px;font-weight:700;color:#43564c}
+  .mobile-signup-link{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;border-radius:8px;background:var(--green);color:#fff;font-size:10px;font-weight:700}
+  .mobile-menu-toggle{width:34px;height:34px;flex:0 0 34px;border-radius:9px;margin-left:2px}
+  .mobile-menu-toggle span{width:15px}
+}
+@media(max-width:390px){
+  .header-inner{padding:0 9px;gap:5px}
+  .brand-mark{width:30px;height:30px}
+  .brand-copy strong{font-size:19px}
+  .brand-copy small{font-size:5px}
+  .mobile-header-actions{gap:5px}
+  .mobile-language-select{width:66px;max-width:66px;font-size:9px}
+  .mobile-header-auth{gap:6px}
+  .mobile-login-link{font-size:9px}
+  .mobile-signup-link{padding:7px 8px;font-size:9px}
+  .mobile-menu-toggle{width:32px;height:32px;flex-basis:32px}
+}
