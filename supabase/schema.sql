@@ -73,3 +73,26 @@ insert into public.dla_languages(name,code,native_name,is_active,is_default) val
 on conflict(code) do nothing;
 -- After creating your first user in Authentication > Users, grant admin access:
 -- insert into public.dla_admins(user_id) values ('AUTH_USER_UUID_HERE');
+
+-- Customer-posted service requests for the public Find Jobs board.
+create table if not exists public.dla_jobs (
+ id uuid primary key default gen_random_uuid(),
+ customer_id uuid references auth.users(id) on delete set null,
+ title text not null, description text not null default '', category text not null,
+ budget numeric(12,2) not null default 0 check (budget>=0),
+ currency text not null default 'USD', location_name text not null default '', country text not null default '',
+ latitude double precision, longitude double precision,
+ status text not null default 'open' check(status in ('draft','open','paused','closed')),
+ created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+ constraint dla_jobs_latitude_range check(latitude is null or latitude between -90 and 90),
+ constraint dla_jobs_longitude_range check(longitude is null or longitude between -180 and 180)
+);
+create index if not exists dla_jobs_open_created_idx on public.dla_jobs(status,created_at desc);
+create index if not exists dla_jobs_category_idx on public.dla_jobs(category);
+alter table public.dla_jobs enable row level security;
+drop policy if exists "Public can discover open jobs" on public.dla_jobs;
+create policy "Public can discover open jobs" on public.dla_jobs for select to anon,authenticated using(status='open');
+drop policy if exists "Customers can publish own jobs" on public.dla_jobs;
+create policy "Customers can publish own jobs" on public.dla_jobs for insert to authenticated with check(auth.uid()=customer_id);
+drop policy if exists "Customers can update own jobs" on public.dla_jobs;
+create policy "Customers can update own jobs" on public.dla_jobs for update to authenticated using(auth.uid()=customer_id) with check(auth.uid()=customer_id);
