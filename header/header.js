@@ -6,6 +6,7 @@
     const trigger = mount.querySelector(".category-trigger");
     const config = window.DLA_SUPABASE_CONFIG || {};
     let cmsClient = null;
+    const safe = value => { const node = document.createElement('span'); node.textContent = String(value || ''); return node.innerHTML; };
     if (config.url && config.anonKey && window.supabase) {
       cmsClient = window.supabase.createClient(config.url, config.anonKey);
       try {
