@@ -9,7 +9,31 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const config=window.DLA_SUPABASE_CONFIG||{};
 function needConfig(){return !config.url||!config.anonKey||!window.supabase;}
 function showApp(user){loginView.hidden=true;appView.hidden=false;$("#admin-email").textContent=user.email||"Administrator";loadAll();}
-async function start(){if(needConfig()){$("#login-notice").textContent="Setup required: add your Supabase project URL and publishable key in config/supabase.js, then run supabase/schema.sql.";return;}db=window.supabase.createClient(config.url,config.anonKey);const {data:{session}}=await db.auth.getSession();if(session){const {data:allowed}=await db.from("dla_admins").select("user_id").eq("user_id",session.user.id).maybeSingle();if(allowed)showApp(session.user);else await db.auth.signOut();}}
+async function start(){
+  $("#login-notice").textContent="Connecting securely to DLA...";
+  if(needConfig()){
+    $("#login-notice").textContent="Supabase client/config was not loaded. Refresh the page; if this continues, check the Supabase CDN connection and config/supabase.js.";
+    return;
+  }
+  db=window.supabase.createClient(config.url,config.anonKey);
+  const {data:{session},error}=await db.auth.getSession();
+  if(error) throw error;
+  if(session){
+    const {data:allowed,error:roleError}=await db.from("dla_admins").select("user_id").eq("user_id",session.user.id).maybeSingle();
+    if(roleError) throw roleError;
+    if(allowed) showApp(session.user);
+    else { await db.auth.signOut(); $("#login-notice").textContent="Signed in, but this account is not authorized as a DLA administrator."; }
+  } else {
+    $("#login-notice").textContent="Supabase connected. Sign in with your authorized DLA administrator account.";
+  }
+  db.auth.onAuthStateChange((event,sessionNow)=>{
+    if(event==="SIGNED_IN" && sessionNow) {
+      db.from("dla_admins").select("user_id").eq("user_id",sessionNow.user.id).maybeSingle()
+        .then(({data,error})=>{if(error) say("Could not verify administrator access: "+error.message,true); else if(data) showApp(sessionNow.user); else {db.auth.signOut();$("#login-notice").textContent="This account does not have DLA administrator permission.";}})
+    }
+    if(event==="SIGNED_OUT"){appView.hidden=true;loginView.hidden=false;}
+  });
+}
 $("#login-form").addEventListener("submit",async e=>{e.preventDefault();if(needConfig())return;db=window.supabase.createClient(config.url,config.anonKey);const f=new FormData(e.currentTarget);const {data,error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){$("#login-notice").textContent=error.message;return;}const {data:admin,error:roleError}=await db.from("dla_admins").select("user_id").eq("user_id",data.user.id).maybeSingle();if(roleError||!admin){await db.auth.signOut();$("#login-notice").textContent="This account does not have DLA administrator permission.";return;}showApp(data.user);});
 $("#logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
 function navigate(view){$$(".view").forEach(v=>v.hidden=v.id!=="view-"+view);$$(".side-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("#page-title").textContent=({overview:"Overview",categories:"Header categories",languages:"Languages",media:"Image library",content:"Site content"})[view];}
@@ -28,5 +52,5 @@ async function loadMedia(){try{const {data,error}=await db.from("dla_media").sel
 $("#media-file").onchange=async e=>{const file=e.target.files[0];if(!file||!mediaTarget)return;if(!file.type.startsWith("image/")||file.size>8*1024*1024){say("Choose an image smaller than 8 MB.",true);return;}const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");const path=mediaTarget+"/"+Date.now()+"."+ext;const {error:uploadError}=await db.storage.from("dla-media").upload(path,file,{upsert:true,contentType:file.type});if(uploadError){say(uploadError.message,true);return;}const {data}=db.storage.from("dla-media").getPublicUrl(path);const {error}=await db.from("dla_media").upsert({slot:mediaTarget,public_url:data.publicUrl,storage_path:path,updated_at:new Date().toISOString()},{onConflict:"slot"});if(error)say(error.message,true);else{say("Image uploaded and published.");loadMedia();}e.target.value="";};
 async function loadContent(){try{const {data,error}=await db.from("dla_site_content").select("*");if(error)throw error;const values=Object.fromEntries((data||[]).map(x=>[x.content_key,x.content_value]));const f=$("#content-form");for(const k of Object.keys(values))if(f.elements[k])f.elements[k].value=values[k];}catch(e){say("Could not load site content: "+e.message,true);}}
 $("#content-form").onsubmit=async e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.currentTarget));const rows=Object.entries(values).map(([content_key,content_value])=>({content_key,content_value,published:true}));const {error}=await db.from("dla_site_content").upsert(rows,{onConflict:"content_key"});if(error)say(error.message,true);else say("Homepage content saved.");};
-start().catch(e=>$("#login-notice").textContent=e.message);
+start().catch(e=>$("#login-notice").textContent="Connection error: "+(e.message||String(e)));
 })();
