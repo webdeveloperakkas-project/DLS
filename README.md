@@ -1,18 +1,20 @@
 # DLS — Life & Daily Assistance
 
-Next.js starter for the DLS public website and CMS foundation.
+DLS public website and CMS starter, configured for the GitHub Pages project URL.
 
-## Run locally
-1. Install Node.js 20.9+.
-2. Copy .env.example to .env.local and add Supabase values when ready.
-3. Run npm install, then npm run dev.
-4. Open http://localhost:3000. CMS: http://localhost:3000/admin.
+## Live deployment
+- Site: https://webdeveloperexpertbd-wq.github.io/DLS/
+- CMS preview: https://webdeveloperexpertbd-wq.github.io/DLS/admin/
+
+## Deployment
+GitHub Actions builds the Next.js static export and deploys the `out/` directory to GitHub Pages whenever code is pushed to `main`.
+In repository Settings → Pages → Build and deployment, set Source to **GitHub Actions**.
 
 ## Stack
-Next.js App Router, React, TypeScript, Tailwind CSS, Supabase foundation, Cloudinary environment placeholders.
+Next.js App Router, React, TypeScript, Tailwind CSS. The site is exported statically for GitHub Pages; it does not need a local Node.js server after deployment.
 
 ## Location
-The server route /api/location estimates city/region/country from IP geolocation. IP-derived location is approximate, not a street address. Users can override it manually; raw IP is not shown in the UI.
+The browser requests approximate city/region/country from the public IP lookup service ipapi.co. A visitor can override the location manually. IP geolocation is not a precise street address.
 
-## Production work still required
-Secure Supabase Auth and admin role policies, persistent CMS CRUD, signed Cloudinary uploads, real booking/payment workflows, provider verification, notifications, audit logs and security review. Never expose service-role or Cloudinary secrets to the browser. Do not claim provider verification until checks are actually completed.
+## Important limitations
+GitHub Pages hosts static files only. The CMS screens are currently a frontend scaffold and are not yet protected by admin authentication or connected to persistent Supabase CRUD. Do not enter sensitive information or treat this preview as a production admin system. Supabase client-side features can be added with strict Row Level Security; privileged secrets must never be shipped to the browser. Server-only workflows such as payment webhooks, privileged uploads, and protected APIs need a backend (for example Cloudflare Workers).
