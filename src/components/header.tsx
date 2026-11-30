@@ -1,29 +1,47 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { nav } from "@/lib/content";
+import { ArrowUpRight, ChevronDown, Menu, UserRound, BriefcaseBusiness, HeartHandshake, House, ShoppingBag, Users, Wrench, Sparkles } from "lucide-react";
 import { Location } from "./location";
+
+const serviceGroups = [
+  { title: "Personal support", items: [{ label: "Personal Assistant", href: "/services?category=personal-assistant", icon: UserRound }, { label: "Companion Support", href: "/services?category=companion-support", icon: HeartHandshake }, { label: "Elderly & Family Support", href: "/services?category=family-support", icon: Users }] },
+  { title: "Everyday tasks", items: [{ label: "Shopping & Errands", href: "/services?category=shopping-errands", icon: ShoppingBag }, { label: "Daily Life Assistance", href: "/services?category=daily-life", icon: Sparkles }, { label: "Home & Repairs", href: "/services?category=home-repairs", icon: House }] },
+];
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-emerald-950/[0.07] bg-white/95 backdrop-blur-xl">
-      <div className="container flex min-h-[76px] items-center justify-between gap-5">
-        <Link href="/" aria-label="DLA home" className="flex shrink-0 items-center gap-2.5">
-          <span className="grid size-10 place-items-center rounded-[14px] bg-emerald-700 text-sm font-black tracking-tight text-white shadow-sm">D</span>
-          <span className="leading-tight"><span className="block text-[22px] font-black tracking-[-.06em] text-[#17382b]">DLA<span className="text-amber-500">.</span></span><span className="block text-[8px] font-bold uppercase tracking-[.17em] text-slate-500">Daily Life Assistant</span></span>
+    <header className="site-header sticky top-0 z-50">
+      <div className="container header-main">
+        <Link href="/" aria-label="DLA home" className="brand-lockup">
+          <span className="brand-mark">D</span>
+          <span className="brand-type"><strong>DLA<span>.</span></strong><small>DAILY LIFE ASSISTANT</small></span>
         </Link>
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
-          {nav.map((item) => <Link key={item.href} href={item.href} className="text-[13px] font-semibold text-slate-600 transition hover:text-emerald-700">{item.label}</Link>)}
+        <nav className="desktop-nav" aria-label="Main navigation">
+          <Link href="/services" className="nav-link">Find help</Link>
+          <details className="nav-dropdown">
+            <summary className="nav-link nav-summary">Categories <ChevronDown size={14}/></summary>
+            <div className="mega-menu">
+              <div className="mega-menu-top"><div><span className="mega-eyebrow">EXPLORE DLA</span><h3>What can we help with?</h3><p>Browse support by the things that matter in everyday life.</p></div><Link href="/services" className="mega-all-link">All categories <ArrowUpRight size={15}/></Link></div>
+              <div className="mega-groups">{serviceGroups.map((group) => <div className="mega-group" key={group.title}><h4>{group.title}</h4>{group.items.map((item) => { const Icon = item.icon; return <Link href={item.href} key={item.label} className="mega-item"><span><Icon size={17}/></span>{item.label}<ArrowUpRight size={14}/></Link>; })}</div>)}</div>
+              <Link href="/family-booking" className="mega-family"><span><HeartHandshake size={19}/></span><div><strong>Family Booking</strong><small>Arrange thoughtful support for loved ones, wherever you are.</small></div><ArrowUpRight size={16}/></Link>
+            </div>
+          </details>
+          <Link href="/how-it-works" className="nav-link">How it works</Link>
+          <Link href="/become-a-provider" className="nav-link">Earn with DLA</Link>
+          <Link href="/about" className="nav-link">About</Link>
         </nav>
-        <div className="flex shrink-0 items-center gap-3">
-          <div className="hidden md:block"><Location /></div>
-          <Link href="/login" className="hidden text-sm font-bold text-slate-700 transition hover:text-emerald-700 sm:block">Log in</Link>
-          <Link href="/signup" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-emerald-700 px-4 text-xs font-bold text-white transition hover:bg-emerald-800 sm:px-5 sm:text-sm">Get started <ArrowUpRight size={15}/></Link>
+        <div className="header-actions">
+          <div className="header-location"><Location /></div>
+          <Link href="/login" className="login-link">Log in</Link>
+          <Link href="/signup" className="header-cta">Get started <ArrowUpRight size={15}/></Link>
+          <details className="mobile-menu">
+            <summary aria-label="Open navigation menu"><Menu size={22}/></summary>
+            <div className="mobile-menu-panel">
+              <Link href="/services">Find help</Link><Link href="/services">Browse categories</Link><Link href="/how-it-works">How it works</Link><Link href="/become-a-provider">Earn with DLA</Link><Link href="/family-booking">Family Booking</Link><Link href="/about">About DLA</Link><Link href="/login">Log in</Link><Link href="/signup">Get started</Link>
+            </div>
+          </details>
         </div>
       </div>
-      <nav className="container flex gap-6 overflow-x-auto pb-3 lg:hidden" aria-label="Mobile navigation">
-        {nav.map((item) => <Link key={item.href} href={item.href} className="shrink-0 text-xs font-semibold text-slate-600">{item.label}</Link>)}
-        <Link href="/family-booking" className="shrink-0 text-xs font-semibold text-emerald-700">Family booking</Link>
-      </nav>
+      <div className="category-ribbon"><div className="container category-ribbon-inner"><span className="ribbon-label">POPULAR:</span>{serviceGroups.flatMap(group => group.items).slice(0,5).map(item => <Link href={item.href} key={item.label}>{item.label}</Link>)}<Link href="/services" className="ribbon-all">View all <ArrowUpRight size={13}/></Link></div></div>
     </header>
   );
 }
