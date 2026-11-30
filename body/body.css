@@ -147,3 +147,27 @@ body{background:var(--dla-lavender);color:var(--dla-ink)}
 @media(max-width:760px){
   .hero-trust{display:none!important}
 }
+
+
+/* Mobile hero: remove the redundant trust badge and make the search panel span the cover */
+@media(max-width:760px){
+  .hero-section{padding-left:5px;padding-right:5px}
+  .hero-inner{width:100%;max-width:none}
+  .hero-photo{width:100%;border-radius:16px}
+  .hero-trust{display:none!important}
+  .hero-search{left:5px!important;right:5px!important;bottom:5px!important;width:auto!important;margin:0!important;box-sizing:border-box;padding:10px 10px 8px!important;border-radius:13px}
+  .search-heading{margin-bottom:7px}
+  .search-heading strong{font-size:15px}
+  .search-controls{gap:6px}
+  .search-field,.search-location{min-height:43px;padding-top:5px;padding-bottom:5px}
+  .hero-search-submit{min-height:43px;padding-left:12px;padding-right:12px}
+  .hero-popular{padding-top:7px;gap:5px}
+  .hero-popular button{padding:4px 7px}
+  .location-feedback{margin-top:3px;font-size:8px}
+}
+@media(max-width:430px){
+  .hero-search{padding:8px 8px 7px!important}
+  .search-heading strong{font-size:14px}
+  .search-field,.search-location{min-height:40px}
+  .hero-search-submit{min-height:40px}
+}
