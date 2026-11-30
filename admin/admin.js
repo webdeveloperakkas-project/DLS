@@ -1,3 +1,4 @@
+
 (() => {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const loginView=$("#login-view"),appView=$("#app-view"),notice=$("#global-notice");
