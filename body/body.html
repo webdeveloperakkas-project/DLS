@@ -1,36 +1,65 @@
 <div class="home-page">
   <section class="hero-section" aria-labelledby="hero-title">
     <div class="hero-inner">
-      <div class="hero-side hero-side-left">
-        <a class="quick-card quick-card-post" href="#post-task"><span class="quick-icon">＋</span><span class="quick-label">START WITH DLA</span><strong>Free Posting</strong><small>Tell us what you need. Get connected.</small><span class="quick-arrow">↗</span></a>
-        <a class="quick-card" href="#book-now"><span class="quick-icon">▣</span><span class="quick-label">SIMPLE & QUICK</span><strong>Book Now</strong><small>Find help and schedule with ease.</small><span class="quick-arrow">↗</span></a>
-        <a class="quick-card" href="#services"><span class="quick-icon">✧</span><span class="quick-label">EVERYDAY SUPPORT</span><strong>Explore Services</strong><small>Discover support for daily life.</small><span class="quick-arrow">↗</span></a>
-      </div>
+      <aside class="hero-side hero-side-left" aria-label="Quick actions">
+        <a class="quick-card quick-card-post" href="#post-task">
+          <span class="quick-icon">＋</span><span class="quick-label">START WITH DLA</span>
+          <strong>Post Your Service</strong><small>Share what you need and let the right people find you.</small><span class="quick-arrow">↗</span>
+          <span class="quick-card-foot">FREE TO POST <span>→</span></span>
+        </a>
+        <a class="quick-card quick-card-book" href="#services">
+          <span class="quick-icon">▣</span><span class="quick-label">BOOK A SERVICE</span>
+          <strong>Book a Service</strong><small>Choose a service category and arrange the help you need.</small><span class="quick-arrow">↗</span>
+          <span class="quick-card-foot">EXPLORE CATEGORIES <span>→</span></span>
+        </a>
+        <a class="quick-card quick-card-assistant" href="#providers">
+          <span class="quick-icon">◎</span><span class="quick-label">PERSONAL SUPPORT</span>
+          <strong>Book an Assistant</strong><small>Find a helpful person for everyday tasks and support.</small><span class="quick-arrow">↗</span>
+          <span class="quick-card-foot">MEET ASSISTANTS <span>→</span></span>
+        </a>
+      </aside>
+
       <div class="hero-main">
         <div class="hero-photo">
           <div class="hero-photo-overlay"></div>
           <div class="hero-copy">
-            <span class="hero-kicker"><i></i> A LITTLE HELP MAKES A BIG DIFFERENCE</span>
-            <h1 id="hero-title">Life gets easier<br>with <em>the right help.</em></h1>
-            <p>Find trusted people for everyday tasks, home support and the moments that matter.</p>
+            <span class="hero-kicker"><i></i> DAILY LIFE, MADE A LITTLE EASIER</span>
+            <h1 id="hero-title">A helping hand<br>for <em>everyday life.</em></h1>
+            <p>Discover trusted everyday assistance, helpful people and services that fit your life.</p>
           </div>
-          <div class="hero-trust"><span class="trust-check">✓</span><span><b>Help made simple</b><small>Support that fits your life</small></span></div>
+          <div class="hero-trust"><span class="trust-check">✓</span><span><b>Help made simple</b><small>Everyday support, all in one place</small></span></div>
+
+          <form class="hero-search" id="service-search">
+            <div class="search-heading"><span>FIND THE HELP YOU NEED</span><strong>What are you looking for?</strong></div>
+            <div class="search-controls">
+              <label class="search-field"><span class="search-symbol">⌕</span><span class="search-input-wrap"><small>SEARCH A SERVICE</small><input type="search" name="service" placeholder="e.g. Home cleaning, personal assistant" aria-label="Search for a service"></span></label>
+              <div class="search-location">
+                <span class="location-symbol">⌖</span>
+                <span class="location-input-wrap"><small>YOUR LOCATION</small><input type="text" name="location" placeholder="Enter your area" aria-label="Your location"></span>
+                <button class="location-detect" type="button" aria-label="Use my current location" title="Use my current location">◎</button>
+              </div>
+              <button class="hero-search-submit" type="submit">Search <span>→</span></button>
+            </div>
+            <div class="hero-popular"><span>POPULAR:</span>
+              <button type="button" data-service="Home Cleaning">Home Cleaning</button>
+              <button type="button" data-service="Personal Assistant">Personal Assistant</button>
+              <button type="button" data-service="Shopping & Errands">Shopping & Errands</button>
+              <button type="button" data-service="Elderly & Family Care">Elderly Care</button>
+            </div>
+            <p class="location-feedback" aria-live="polite"></p>
+          </form>
         </div>
-        <form class="hero-search" id="service-search">
-          <label class="search-field"><span class="search-symbol">⌕</span><span class="search-input-wrap"><small>WHAT ARE YOU LOOKING FOR?</small><input type="search" name="service" placeholder="Try “home cleaning” or “personal assistant”" aria-label="Search for a service"></span></label>
-          <label class="search-location"><span>⌖</span><input type="text" name="location" placeholder="Your location" aria-label="Your location"></label>
-          <button type="submit">Search <span>→</span></button>
-        </form>
-        <div class="hero-popular"><span>Popular:</span><a href="#services">Home cleaning</a><a href="#services">Errands</a><a href="#services">Family support</a></div>
-      </div>
-      <div class="hero-side hero-side-right">
-        <a class="quick-card quick-card-feature" href="#providers"><span class="quick-icon">◎</span><span class="quick-label">PEOPLE YOU CAN TRUST</span><strong>Find Assistant</strong><small>Meet helpful people for your needs.</small><span class="quick-arrow">↗</span></a>
-        <a class="quick-card" href="#services"><span class="quick-icon">⌂</span><span class="quick-label">AROUND YOUR HOME</span><strong>Home Services</strong><small>Make home care feel effortless.</small><span class="quick-arrow">↗</span></a>
-        <a class="quick-card" href="#services"><span class="quick-icon">♡</span><span class="quick-label">CARE THAT MATTERS</span><strong>Family Support</strong><small>Thoughtful help for your loved ones.</small><span class="quick-arrow">↗</span></a>
+
+        <div class="hero-service-row" aria-label="Popular DLA services">
+          <a class="hero-service-card" href="#services"><span class="hero-service-icon">⌂</span><span><b>Home & Repairs</b><small>Care for your home</small></span><span class="hero-service-arrow">↗</span></a>
+          <a class="hero-service-card" href="#services"><span class="hero-service-icon">♡</span><span><b>Family & Elderly Care</b><small>Support for loved ones</small></span><span class="hero-service-arrow">↗</span></a>
+          <a class="hero-service-card" href="#services"><span class="hero-service-icon">✦</span><span><b>Shopping & Errands</b><small>Help with daily tasks</small></span><span class="hero-service-arrow">↗</span></a>
+        </div>
       </div>
     </div>
     <div class="hero-bottom-note"><span>✳</span> Everyday assistance, thoughtfully connected <span class="note-line"></span></div>
   </section>
+
   <section class="section categories-section" id="services">
     <div class="section-heading"><div><span class="section-eyebrow">FIND YOUR KIND OF HELP</span><h2>Explore popular <em>services</em></h2><p>From everyday errands to dependable family support, find the help you need.</p></div><a class="text-link" href="#all-services">View all services <span>→</span></a></div>
     <div class="service-grid">
