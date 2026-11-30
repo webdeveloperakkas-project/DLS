@@ -74,7 +74,7 @@
       if (mobilePanel.contains(event.target) || mobileToggle.contains(event.target)) return;
       setMobile(false);
     });
-    mobileCat.addEventListener("click", () => { const open = mobileCatList.hidden; mobileCatList.hidden = !open; mobileCat.setAttribute("aria-expanded",String(open)); mobileCat.querySelector("span").textContent = open ? "−" : "＋"; });
+    mobileCat.addEventListener("click", () => { const open = mobileCatList.hidden; mobileCatList.hidden = !open; mobileCat.setAttribute("aria-expanded",String(open)); mobileCat.querySelector("span").textContent = "＋"; });
     mobilePanel.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMobile(false)));
     if (!cmsClient) mount.querySelector(".language-switch").addEventListener("click", e => { const btn=e.currentTarget; const isEn=btn.querySelector(".lang-current").textContent==="EN"; btn.querySelector(".lang-current").textContent=isEn?"BN":"EN"; btn.querySelector(".lang-other").textContent=isEn?"English":"বাংলা"; });
   }).catch(err => console.error(err));
