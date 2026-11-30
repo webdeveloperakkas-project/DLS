@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Heart, ShieldCheck, Sparkles, MapPin, Search, Clock3, Users, Check, ChevronDown, UserRound, BriefcaseBusiness } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Heart, ShieldCheck, Sparkles, MapPin, Search, Check, UserRound, BriefcaseBusiness } from "lucide-react";
 import { services } from "@/lib/content";
 
 const popular = [
