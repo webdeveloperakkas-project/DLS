@@ -2,7 +2,7 @@
 @media(max-width:900px){.footer-main{grid-template-columns:1.2fr 1fr 1fr;gap:30px}.footer-newsletter{grid-column:2/4}.footer-brand-col{grid-row:span 2}}
 @media(max-width:600px){.site-footer{padding:40px 21px 0}.footer-main{grid-template-columns:1fr 1fr;gap:27px 18px;padding-bottom:30px}.footer-brand-col{grid-column:1/-1;grid-row:auto}.footer-brand-col p{max-width:300px}.footer-newsletter{grid-column:1/-1}.footer-bottom{padding:15px 0;align-items:flex-start;flex-direction:column;gap:10px}.footer-bottom>div{gap:15px;flex-wrap:wrap}.footer-col h3{font-size:11px}.footer-col a{font-size:10px}}
 /* Shared DLA lavender / green / purple theme */
-.site-footer{background:linear-gradient(125deg,#241d32 0%,#332744 65%,#244535 100%)}.footer-brand-mark span{color:#cdb6e6}.footer-col a:hover{color:#d9c8ee}.footer-newsletter .section-eyebrow{color:#d9c8ee}.newsletter-form button{background:#15A3D6}.footer-bottom b{color:#cdb6e6}
+.site-footer{background:linear-gradient(125deg,#241d32 0%,#332744 65%,#244535 100%)}.footer-brand-mark span{color:#D9F1FA}.footer-col a:hover{color:#d9c8ee}.footer-newsletter .section-eyebrow{color:#d9c8ee}.newsletter-form button{background:#15A3D6}.footer-bottom b{color:#D9F1FA}
 
 /* DLA footer ocean-blue identity */
 .site-footer{background:linear-gradient(125deg,#073B56 0%,#075779 65%,#0877A5 100%)}.footer-brand-mark span,.footer-bottom b{color:#F5D66B}.footer-col a:hover{color:#D9F1FA}.footer-newsletter .section-eyebrow{color:#D9F1FA}.newsletter-form button{background:#F5D66B;color:#253746}.newsletter-form button:hover{background:#EFC84D}
