@@ -233,3 +233,7 @@ body{background:var(--dla-lavender);color:var(--dla-ink)}
   .quick-card strong{font-size:14px}
   .quick-card small{font-size:9px}
 }
+
+
+/* Hero refinement: remove redundant popular-service tiles and settle search panel lower */
+@media(min-width:761px){.hero-search{bottom:9px}}
