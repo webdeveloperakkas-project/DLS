@@ -1,1 +1,0 @@
-export default function About(){return <main className="container section"><h1 className="text-4xl font-black">About DLS</h1><p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">Connecting people with trusted assistance and everyday services. Life Gets Easier With a Helping Hand.</p></main>}
