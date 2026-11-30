@@ -69,6 +69,11 @@
     mobileToggle.addEventListener("click", () => setMobile(!mobilePanel.classList.contains("is-open")));
     mobileClose.addEventListener("click", () => setMobile(false));
     mobileBackdrop.addEventListener("click", () => setMobile(false));
+    document.addEventListener("click", event => {
+      if (!mobilePanel.classList.contains("is-open")) return;
+      if (mobilePanel.contains(event.target) || mobileToggle.contains(event.target)) return;
+      setMobile(false);
+    });
     mobileCat.addEventListener("click", () => { const open = mobileCatList.hidden; mobileCatList.hidden = !open; mobileCat.setAttribute("aria-expanded",String(open)); mobileCat.querySelector("span").textContent = open ? "−" : "＋"; });
     mobilePanel.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMobile(false)));
     if (!cmsClient) mount.querySelector(".language-switch").addEventListener("click", e => { const btn=e.currentTarget; const isEn=btn.querySelector(".lang-current").textContent==="EN"; btn.querySelector(".lang-current").textContent=isEn?"BN":"EN"; btn.querySelector(".lang-other").textContent=isEn?"English":"বাংলা"; });
