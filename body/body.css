@@ -140,3 +140,10 @@ body{background:var(--dla-lavender);color:var(--dla-ink)}
   .hero-inner{grid-template-columns:minmax(225px,240px) minmax(0,1fr);gap:14px}
   .hero-photo{height:500px;min-height:500px}
 }
+
+
+/* Mobile: hide the decorative “Help made simple” trust badge.
+   Its desktop absolute top + mobile bottom positioning caused a stretched blank white panel. */
+@media(max-width:760px){
+  .hero-trust{display:none!important}
+}
