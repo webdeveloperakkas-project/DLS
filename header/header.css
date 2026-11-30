@@ -45,7 +45,7 @@ body{background:var(--dla-lavender);color:var(--ink)}.site-header{background:rgb
   .brand{order:1}
   .mobile-header-actions{order:2;margin-left:auto}
   .mobile-panel-backdrop{display:block;position:fixed;inset:72px 0 0;border:0;background:rgba(21,34,27,.34);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility .32s ease;z-index:58}
-  .mobile-panel{display:flex;position:fixed;top:72px;left:0;right:auto;bottom:0;width:min( min(86vw,360px), 100%);height:calc(100dvh - 72px);max-height:none;overflow-y:auto;border:0;border-top:1px solid var(--line);border-radius:0 18px 0 0;box-shadow:12px 0 40px rgba(22,63,43,.16);transform:translateX(-105%);visibility:hidden;pointer-events:none;transition:transform .36s cubic-bezier(.22,.75,.25,1),visibility .36s ease;z-index:59;will-change:transform}
+  .mobile-panel{display:flex;position:fixed;top:72px;left:0;right:auto;bottom:auto;width:min( min(86vw,360px), 100%);height:auto;max-height:calc(100dvh - 92px);overflow-x:hidden;overflow-y:auto;padding-bottom:24px;border:0;border-top:1px solid var(--line);border-radius:0 18px 18px 0;box-shadow:12px 0 40px rgba(22,63,43,.16);transform:translateX(-105%);visibility:hidden;pointer-events:none;transition:transform .36s cubic-bezier(.22,.75,.25,1),visibility .36s ease;z-index:59;will-change:transform}
   .mobile-panel[hidden]{display:flex}
   .mobile-panel.is-open{transform:translateX(0);visibility:visible;pointer-events:auto}
   .mobile-panel-backdrop.is-open{opacity:1;visibility:visible;pointer-events:auto}
