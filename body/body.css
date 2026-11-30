@@ -295,3 +295,12 @@ body{background:#F2F9FC;color:#243746}.hero-section{background:radial-gradient(e
 @media(max-width:760px){
   .hero-section{padding-bottom:12px}
 }
+
+
+/* Move the hero section closer to the header by reducing its top gap by 50%. */
+@media(min-width:761px){
+  .hero-section{padding-top:16px}
+}
+@media(max-width:760px){
+  .hero-section{padding-top:14px}
+}
