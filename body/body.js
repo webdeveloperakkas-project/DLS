@@ -1,7 +1,7 @@
 (() => {
   const mount = document.getElementById("main-content");
   if (!mount) return;
-  fetch("body/body.html").then(r => { if (!r.ok) throw new Error("Homepage content could not be loaded"); return r.text(); }).then(html => {
+  fetch("body/body.html").then(r => { if (!r.ok) throw new Error("Homepage content could not be loaded"); return r.text(); }).then(async html => {
     mount.innerHTML = html;
     const media = window.DLA_MEDIA_SETTINGS || {};
     const mediaSlots = { "hero-cover": "--dla-hero-image", "hero-post-service": "--dla-post-image", "hero-book-service": "--dla-book-image", "hero-book-assistant": "--dla-assistant-image" };
