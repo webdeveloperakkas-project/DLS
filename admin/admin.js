@@ -15,7 +15,7 @@ async function start(){
     $("#login-notice").textContent="Supabase client/config was not loaded. Refresh the page; if this continues, check the Supabase CDN connection and config/supabase.js.";
     return;
   }
-  db=window.supabase.createClient(config.url,config.anonKey);
+  db=window.supabase.createClient(config.url,config.anonKey,{auth:{storageKey:"dla-admin-auth-v1"}});
   const {data:{session},error}=await db.auth.getSession();
   if(error) throw error;
   if(session){
