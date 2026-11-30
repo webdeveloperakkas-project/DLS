@@ -7,6 +7,29 @@
     const serviceInput = form.elements.service;
     const locationInput = form.elements.location;
     const feedback = form.querySelector(".location-feedback");
+    const changeLocation = form.querySelector(".location-change");
+    locationInput.value = "Bangladesh";
+    changeLocation.addEventListener("click", () => {
+      const locked = locationInput.hasAttribute("readonly");
+      if (locked) {
+        locationInput.removeAttribute("readonly");
+        locationInput.value = "";
+        locationInput.placeholder = "Type city, area or country";
+        changeLocation.textContent = "Save";
+        locationInput.focus();
+      } else {
+        locationInput.value = locationInput.value.trim() || "Bangladesh";
+        locationInput.setAttribute("readonly", "");
+        changeLocation.textContent = "Change";
+        feedback.textContent = "Search location: " + locationInput.value;
+      }
+    });
+    locationInput.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !locationInput.hasAttribute("readonly")) {
+        event.preventDefault();
+        changeLocation.click();
+      }
+    });
 
     form.querySelectorAll("[data-service]").forEach(button => {
       button.addEventListener("click", () => {
@@ -30,10 +53,14 @@
           const address = data.address || {};
           const area = [address.suburb, address.neighbourhood, address.city_district, address.city, address.town, address.county].find(Boolean);
           locationInput.value = area || data.display_name || `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
-          feedback.textContent = "Your location has been added. You can edit it before searching.";
+          locationInput.setAttribute("readonly", "");
+          changeLocation.textContent = "Change";
+          feedback.textContent = "Your current location has been detected. Select Change to edit it.";
         } catch {
           locationInput.value = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
-          feedback.textContent = "Location detected. You can edit it before searching.";
+          locationInput.setAttribute("readonly", "");
+          changeLocation.textContent = "Change";
+          feedback.textContent = "Location detected. Select Change to edit it.";
         }
       }, error => {
         feedback.textContent = error.code === 1 ? "Location permission was not allowed. Please enter your area manually." : "We couldn't detect your location. Please enter your area manually.";

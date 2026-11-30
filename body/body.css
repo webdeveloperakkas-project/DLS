@@ -17,3 +17,52 @@
 @media(max-width:760px){.hero-section{padding:20px 16px 23px}.hero-inner{grid-template-columns:1fr;gap:13px}.hero-main{grid-row:1}.hero-photo{height:555px;border-radius:18px;background-position:57% center}.hero-photo-overlay{background:linear-gradient(90deg,rgba(7,43,29,.78),rgba(7,43,29,.28)),linear-gradient(0deg,rgba(5,38,26,.78),rgba(5,38,26,.04) 76%)}.hero-copy{left:22px;top:29px;right:18px}.hero-copy h1{font-size:40px}.hero-copy p{font-size:11px;max-width:290px}.hero-trust{right:12px;top:12px;padding:8px 10px}.hero-search{left:10px;right:10px;bottom:10px;padding:13px 12px 10px}.search-heading{display:block;margin-bottom:9px}.search-heading strong{display:block;font-size:16px;margin-top:3px}.search-controls{grid-template-columns:1fr auto;gap:7px}.search-field{grid-column:1/-1;padding:7px 8px}.search-location{padding:7px 8px}.hero-search-submit{padding:0 14px}.hero-popular{gap:6px;padding-top:9px}.hero-popular button{font-size:8px;padding:5px 7px}.hero-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0}.quick-card{min-height:145px;padding:11px 9px;border-radius:12px}.quick-icon{width:29px;height:29px;font-size:17px;margin-bottom:8px}.quick-label{font-size:6px;letter-spacing:.55px}.quick-card strong{font-size:10px;line-height:1.3}.quick-card small{font-size:8px;line-height:1.35}.quick-arrow{right:8px;top:9px}.quick-card-foot{font-size:6px;padding-top:8px;letter-spacing:.3px}.hero-service-row{gap:7px;margin-top:10px}.hero-service-card{display:block;padding:10px 9px;position:relative;min-height:90px}.hero-service-icon{width:30px;height:30px;margin-bottom:7px;font-size:16px}.hero-service-card b{font-size:9px;white-space:normal;line-height:1.25}.hero-service-card small{font-size:7px;white-space:normal;line-height:1.3}.hero-service-arrow{position:absolute;right:8px;top:10px}.hero-bottom-note{margin-top:15px;font-size:9px}.section{padding:58px 20px}.section-heading{align-items:flex-start;flex-direction:column;gap:13px;margin-bottom:22px}.section-heading h2,.center-heading h2{font-size:29px}.service-grid{grid-template-columns:repeat(2,1fr);gap:10px}.service-card{min-height:140px;padding:15px 13px}.service-card b{font-size:12px}.service-card small{font-size:9px;max-width:145px}.featured-section{padding-top:10px}.provider-feature{grid-template-columns:1fr}.provider-feature-copy{padding:30px 27px 8px}.provider-feature-copy h3{font-size:30px}.provider-feature-art{min-height:220px}.orbit-one{width:205px;height:205px}.orbit-two{width:155px;height:155px}.provider-illustration{transform:translate(-50%,-50%) scale(.82)}.floating-note{right:16px;bottom:14px}.how-section{padding-top:48px;padding-bottom:58px}.center-heading{margin-bottom:24px}.steps-grid{grid-template-columns:1fr;gap:10px}.step-card{min-height:0;padding:18px}.step-card h3{margin-top:12px}.provider-cta{margin:0 18px 48px;padding:28px 24px;align-items:flex-start;flex-direction:column;gap:18px}.provider-cta h2{font-size:27px}.cta-decoration{right:5px;top:-22px;font-size:140px}.about-section{grid-template-columns:1fr;gap:17px;padding-top:12px;padding-bottom:55px}.about-mark{font-size:29px}.about-copy h2{font-size:25px}.about-points{gap:10px}}
 @media(max-width:430px){.hero-photo{height:590px}.hero-copy h1{font-size:35px}.hero-trust{top:10px;right:9px}.hero-search{padding:11px 9px 9px}.hero-popular button{font-size:7px;padding:5px 6px}.quick-card{padding:9px 7px;min-height:140px}.quick-card strong{font-size:9px}.quick-card small{font-size:7px}.quick-card-foot{font-size:5.5px}.hero-service-card{padding:9px 7px}.hero-service-card b{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.loading-shell span{animation:none}.quick-card,.service-card,.hero-search-submit,.hero-service-card{transition:none}}
+
+/* DLA hero visual refresh — soft lavender, people-forward image composition */
+.hero-section{padding:30px 28px 24px;background:linear-gradient(135deg,#fbf9ff 0%,#f3effb 52%,#f8f6fc 100%)}
+.hero-inner{grid-template-columns:238px minmax(0,1fr);gap:18px;max-width:1280px}
+.hero-side{gap:13px}
+.quick-card{min-height:155px;border-radius:16px;border-color:#e9e1f3;background:linear-gradient(145deg,#fff 0%,#fbf8ff 100%);box-shadow:0 8px 25px rgba(77,55,110,.07);padding:17px 16px 14px}
+.quick-card:hover{border-color:#d7c7ed;box-shadow:0 14px 28px rgba(77,55,110,.12)}
+.quick-icon{background:#f0e8fb;color:#7953a4}
+.quick-card-post{background:linear-gradient(145deg,#fff 0%,#f4edff 100%)}
+.quick-card-post .quick-icon{background:#eadcfb;color:#7649a6}
+.quick-card-book .quick-icon{background:#fff1e8;color:#bb795b}
+.quick-card-assistant .quick-icon{background:#e9edff;color:#6d6eb0}
+.quick-card-foot{color:#8053a7}
+.hero-photo{height:505px;border-radius:23px;background-color:#e9e0f6;background-image:linear-gradient(90deg,rgba(242,235,251,.99) 0%,rgba(242,235,251,.96) 32%,rgba(242,235,251,.70) 52%,rgba(242,235,251,.08) 100%),linear-gradient(0deg,rgba(233,223,246,.72),transparent 36%),url("https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1900&q=88");background-position:center,right center,right center;background-size:cover,cover,cover;box-shadow:0 18px 44px rgba(92,65,126,.15)}
+.hero-photo-overlay{background:linear-gradient(90deg,rgba(244,238,251,.22),rgba(244,238,251,0) 75%),linear-gradient(0deg,rgba(68,42,94,.12),transparent 34%)}
+.hero-copy{left:38px;top:37px;max-width:440px;color:#2b1d3c}
+.hero-kicker{color:#8055a5}
+.hero-kicker i{background:#c49ae8;box-shadow:0 0 0 4px rgba(157,112,199,.16)}
+.hero-copy h1{font-size:clamp(36px,3.7vw,51px);letter-spacing:-2px;color:#2b1d3c}
+.hero-copy h1 em{color:#8a59b4}
+.hero-copy p{color:#665775;max-width:365px}
+.hero-trust{background:rgba(255,255,255,.88);box-shadow:0 8px 22px rgba(66,42,91,.1)}
+.trust-check{background:#f0e8fb;color:#7953a4}
+.hero-search{left:22px;right:22px;bottom:20px;padding:17px 18px 13px;border-radius:16px;box-shadow:0 14px 36px rgba(61,40,84,.16)}
+.search-heading span{color:#8759ad}
+.search-heading strong{font-size:18px}
+.search-controls{grid-template-columns:1.2fr 1fr auto;gap:9px}
+.search-field,.search-location{min-height:58px;border-color:#e9e2f0;border-radius:11px;padding:9px 12px}
+.search-symbol,.location-symbol{color:#8b5bb3}
+.search-input-wrap input,.location-input-wrap input{font-size:12px}
+.location-detect{background:#f0e8fb;color:#7953a4}
+.location-change{border:0;background:transparent;color:#8555a9;font:700 10px "DM Sans","Hind Siliguri",sans-serif;cursor:pointer;padding:5px 2px;white-space:nowrap}
+.hero-search-submit{background:#7850a3;padding:0 21px;font-size:12px;border-radius:11px}
+.hero-search-submit:hover{background:#603b87}
+.hero-popular{gap:7px;padding-top:11px}
+.hero-popular>span{color:#7b6a8c}
+.hero-popular button{background:#faf7ff;border-color:#e9dff3;color:#69517e;font-size:9px;padding:7px 11px}
+.hero-popular button:hover{background:#f0e7fa;border-color:#d9c5ed;color:#69428e}
+.location-feedback{color:#766584;font-size:9px}
+.hero-service-card{border-color:#ebe4f1;box-shadow:0 7px 20px rgba(77,55,110,.045)}
+.hero-service-card:hover{border-color:#d8c6eb;box-shadow:0 12px 24px rgba(77,55,110,.09)}
+.hero-service-icon{background:#f0e8fb;color:#8053a7}
+.hero-service-card:nth-child(2) .hero-service-icon{background:#fff0ec;color:#bb795b}
+.hero-service-card:nth-child(3) .hero-service-icon{background:#f1ebff;color:#8053a7}
+.hero-bottom-note{color:#857992}
+.note-line{background:#e4d9ee}
+@media(max-width:1050px){.hero-inner{grid-template-columns:205px minmax(0,1fr);gap:15px}.hero-photo{height:490px}.hero-copy{left:28px}.hero-search{left:16px;right:16px}}
+@media(max-width:760px){.hero-section{padding:20px 16px 23px}.hero-inner{grid-template-columns:1fr;gap:13px}.hero-main{grid-row:1}.hero-photo{height:570px;background-position:center,right center,right center}.hero-copy{left:22px;top:29px;right:18px}.hero-copy h1{font-size:39px}.hero-copy p{font-size:11px}.hero-search{left:10px;right:10px;bottom:10px;padding:13px 12px 10px}.search-controls{grid-template-columns:1fr auto}.search-field{grid-column:1/-1}.search-location{min-height:50px}.hero-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.quick-card{min-height:145px;padding:11px 9px}.quick-card strong{font-size:10px}.quick-card small{font-size:8px}.quick-card-foot{font-size:6px}}
+@media(max-width:430px){.hero-photo{height:590px}.hero-copy h1{font-size:35px}.hero-search{padding:11px 9px 9px}.hero-popular button{font-size:7px;padding:5px 6px}.quick-card{min-height:140px}}

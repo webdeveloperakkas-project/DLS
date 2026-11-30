@@ -24,18 +24,19 @@
           <div class="hero-photo-overlay"></div>
           <div class="hero-copy">
             <span class="hero-kicker"><i></i> DAILY LIFE, MADE A LITTLE EASIER</span>
-            <h1 id="hero-title">A helping hand<br>for <em>everyday life.</em></h1>
-            <p>Discover trusted everyday assistance, helpful people and services that fit your life.</p>
+            <h1 id="hero-title">Find the right help<br>for <em>everyday life.</em></h1>
+            <p>From home services to personal support, discover helpful people and services near you.</p>
           </div>
           <div class="hero-trust"><span class="trust-check">✓</span><span><b>Help made simple</b><small>Everyday support, all in one place</small></span></div>
 
           <form class="hero-search" id="service-search">
-            <div class="search-heading"><span>FIND THE HELP YOU NEED</span><strong>What are you looking for?</strong></div>
+            <div class="search-heading"><span>YOUR EVERYDAY HELP, ALL IN ONE PLACE</span><strong>What are you looking for?</strong></div>
             <div class="search-controls">
               <label class="search-field"><span class="search-symbol">⌕</span><span class="search-input-wrap"><small>SEARCH A SERVICE</small><input type="search" name="service" placeholder="e.g. Home cleaning, personal assistant" aria-label="Search for a service"></span></label>
               <div class="search-location">
                 <span class="location-symbol">⌖</span>
-                <span class="location-input-wrap"><small>YOUR LOCATION</small><input type="text" name="location" placeholder="Enter your area" aria-label="Your location"></span>
+                <span class="location-input-wrap"><small>YOUR LOCATION</small><input type="text" name="location" value="Bangladesh" readonly aria-label="Your location"></span>
+                <button class="location-change" type="button" aria-label="Change location">Change</button>
                 <button class="location-detect" type="button" aria-label="Use my current location" title="Use my current location">◎</button>
               </div>
               <button class="hero-search-submit" type="submit">Search <span>→</span></button>
@@ -46,7 +47,7 @@
               <button type="button" data-service="Shopping & Errands">Shopping & Errands</button>
               <button type="button" data-service="Elderly & Family Care">Elderly Care</button>
             </div>
-            <p class="location-feedback" aria-live="polite"></p>
+            <p class="location-feedback" aria-live="polite">Location is set to Bangladesh. Select Change to enter another location.</p>
           </form>
         </div>
 
