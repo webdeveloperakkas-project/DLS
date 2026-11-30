@@ -3,6 +3,12 @@
   if (!mount) return;
   fetch("body/body.html").then(r => { if (!r.ok) throw new Error("Homepage content could not be loaded"); return r.text(); }).then(html => {
     mount.innerHTML = html;
+    const media = window.DLA_MEDIA_SETTINGS || {};
+    const mediaSlots = { "hero-cover": "--dla-hero-image", "hero-post-service": "--dla-post-image", "hero-book-service": "--dla-book-image", "hero-book-assistant": "--dla-assistant-image" };
+    Object.entries(mediaSlots).forEach(([slot, cssVar]) => {
+      const url = media[slot];
+      if (typeof url === "string" && /^https:\/\//i.test(url)) document.documentElement.style.setProperty(cssVar, `url("${url.replace(/["\\\\]/g, "")}")`);
+    });
     const form = mount.querySelector("#service-search");
     const serviceInput = form.elements.service;
     const locationInput = form.elements.location;
