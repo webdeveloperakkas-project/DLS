@@ -1,20 +1,32 @@
 # DLS — Life & Daily Assistance
 
-DLS public website and CMS starter, configured for the GitHub Pages project URL.
+DLS is a Next.js App Router application prepared for Cloudflare Workers using the OpenNext adapter.
 
-## Live deployment
-- Site: https://webdeveloperexpertbd-wq.github.io/DLS/
-- CMS preview: https://webdeveloperexpertbd-wq.github.io/DLS/admin/
+## Deploy to Cloudflare Workers
 
-## Deployment
-GitHub Actions builds the Next.js static export and deploys the `out/` directory to GitHub Pages whenever code is pushed to `main`.
-In repository Settings → Pages → Build and deployment, set Source to **GitHub Actions**.
+Connect this GitHub repository to Cloudflare Workers Builds:
+- Repository: `webdeveloperexpertbd-wq/DLS`
+- Production branch: `main`
+- Build command: `npx opennextjs-cloudflare build`
+- Deploy command: `npx opennextjs-cloudflare deploy`
+- Root directory: `/`
 
-## Stack
-Next.js App Router, React, TypeScript, Tailwind CSS. The site is exported statically for GitHub Pages; it does not need a local Node.js server after deployment.
+Cloudflare will provide a `*.workers.dev` URL. Enable the workers.dev subdomain for the Worker. Subsequent commits to `main` can trigger automatic deployments.
 
-## Location
-The browser requests approximate city/region/country from the public IP lookup service ipapi.co. A visitor can override the location manually. IP geolocation is not a precise street address.
+## Local development
 
-## Important limitations
-GitHub Pages hosts static files only. The CMS screens are currently a frontend scaffold and are not yet protected by admin authentication or connected to persistent Supabase CRUD. Do not enter sensitive information or treat this preview as a production admin system. Supabase client-side features can be added with strict Row Level Security; privileged secrets must never be shipped to the browser. Server-only workflows such as payment webhooks, privileged uploads, and protected APIs need a backend (for example Cloudflare Workers).
+- `npm install`
+- `npm run dev`
+- Cloudflare preview: `npm run preview`
+
+## Environment variables
+
+Configure application environment variables in the Cloudflare Worker settings (Settings → Variables and Secrets). Add Supabase public URL and publishable/anon key only when the app is ready to use them. Keep service-role keys, Cloudinary API secrets, payment secrets, and other privileged credentials as server-side secrets only. Never commit secrets to GitHub.
+
+## Important current status
+
+The Admin routes are an initial UI scaffold, not a production CMS yet. Supabase authentication, server-side admin authorization, persistent content CRUD, upload signing, booking/payment workflows, and provider verification still need implementation. Do not expose sensitive data or allow public admin access until authentication and authorization policies are complete.
+
+## Hosting note
+
+This is a dynamic Next.js application deployed on Cloudflare Workers, not a GitHub Pages static export. The GitHub repository remains the source of truth; Cloudflare hosts the live application.
