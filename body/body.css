@@ -212,3 +212,24 @@ body{background:var(--dla-lavender);color:var(--dla-ink)}
   .hero-section:before{width:290px;height:290px;left:-165px;top:-190px}
   .hero-section:after{width:210px;height:210px;right:-125px;bottom:-135px}
 }
+
+/* DLA action cards: exact 3:2 image canvas, wider desktop rail, no image crop */
+@media(min-width:761px){
+  .hero-inner{grid-template-columns:minmax(265px,265px) minmax(0,1fr);gap:18px}
+  .quick-card{aspect-ratio:3/2;min-height:0;flex:0 0 auto}
+}
+.quick-card{background:#344b43}
+.quick-card::before{background-size:100% 100%;background-position:center}
+.quick-card::after{background:linear-gradient(90deg,rgba(16,31,25,.76) 0%,rgba(16,31,25,.56) 48%,rgba(16,31,25,.08) 100%)}
+@media(max-width:760px){
+  .hero-side{display:grid;grid-template-columns:1fr;gap:12px}
+  .quick-card{width:100%;aspect-ratio:3/2;min-height:0;padding:15px 16px 13px}
+  .quick-card strong{font-size:15px}
+  .quick-card small{font-size:10px;max-width:58%}
+  .quick-card-foot{font-size:8px}
+}
+@media(max-width:430px){
+  .quick-card{padding:13px 14px 11px}
+  .quick-card strong{font-size:14px}
+  .quick-card small{font-size:9px}
+}
