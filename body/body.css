@@ -392,3 +392,18 @@ body{background:#F2F9FC;color:#243746}.hero-section{background:radial-gradient(e
 @media(max-width:1050px){.account-favorite-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.account-welcome{margin-bottom:20px}.account-welcome-copy h1{font-size:26px}.account-welcome-copy p{font-size:11px}.account-favorites{margin-bottom:19px}.account-favorite-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.account-favorite-card{min-height:112px;padding:13px 11px}.account-favorite-card strong{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.account-favorite-card,.account-favorite-check{transition:none}}
+
+/* Desktop-only service publishing shortcut beside the account greeting */
+.account-welcome{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.account-welcome-copy{min-width:0;flex:1}
+.account-welcome-post{display:flex;align-items:center;gap:13px;width:min(340px,38%);min-height:92px;padding:16px 18px;border:1px solid #CDE9F3;border-radius:16px;background:linear-gradient(135deg,#fff 0%,#EAF7FC 100%);color:#243746;box-shadow:0 8px 22px rgba(24,70,92,.07);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.account-welcome-post:hover{transform:translateY(-2px);border-color:#8FD2E8;box-shadow:0 13px 28px rgba(24,70,92,.11)}
+.account-welcome-post-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;background:#15A3D6;color:#fff;font-size:25px;font-weight:400}
+.account-welcome-post strong,.account-welcome-post small{display:block}
+.account-welcome-post strong{font-size:13px;color:#0877A5}
+.account-welcome-post small{margin-top:5px;color:#71818A;font-size:10px;line-height:1.45}
+.account-welcome-post-arrow{margin-left:auto;color:#0877A5;font-size:19px}
+@media(max-width:860px){.account-welcome{display:block}.account-welcome-post{display:none!important}}
+@media(max-width:600px){.account-welcome{display:block}}
+/* Avoid decorative edge strokes in the desktop header; retain the real header divider. */
+.site-header::before,.site-header::after,.header-inner::before,.header-inner::after{content:none!important;display:none!important}
