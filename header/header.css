@@ -354,8 +354,9 @@ body{background:#F2F9FC;color:#243746}.brand-mark,.language-globe,.eyebrow,.mobi
 /* Mobile navigation: drop-down panel below the header, with a scrollable body. */
 @media(max-width:860px){
  .site-header.is-authenticated .mobile-panel,.site-header .mobile-panel{
-   position:fixed!important;top:72px!important;left:0!important;right:0!important;bottom:20dvh!important;
-   width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;
+   position:fixed!important;top:72px!important;left:0!important;right:0!important;bottom:max(20dvh,24px)!important;
+   width:100%!important;height:calc(100dvh - 72px - max(20dvh,24px))!important;
+   max-height:none!important;min-height:0!important;
    display:flex!important;flex-direction:column!important;gap:0!important;
    overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
    padding:14px 16px 18px!important;border:1px solid #DCEEF5!important;border-top:0!important;
