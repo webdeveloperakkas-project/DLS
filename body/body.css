@@ -639,8 +639,9 @@ body.dla-preview-open{overflow:hidden}
 .dla-service-gps-control{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.dla-service-gps-control span{flex:1;min-width:220px;color:#71818b;font-size:12px;line-height:1.5}.account-category-loading{grid-column:1/-1;color:inherit;font-size:13px;padding:12px}
 
 
-/* Live GPS tracking and road-route estimates */
-.location-live-toggle{display:inline-flex;align-items:center;gap:7px;margin:9px 0 0;padding:9px 13px;border:1px solid #cfe7ef;border-radius:999px;background:#f1f9fc;color:#0877a5;font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
-.location-live-toggle[aria-pressed="true"]{background:#e5f5ee;border-color:#9bd4b8;color:#18784b}
-.location-live-toggle:disabled{opacity:.6;cursor:wait}
+/* Live GPS is controlled by the location pin beside Change */
+.location-feedback{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.location-detect{transition:background .2s,border-color .2s,color .2s,box-shadow .2s,transform .2s}
+.location-detect.is-live{background:#e5f5ee!important;border-color:#9bd4b8!important;color:#18784b!important;box-shadow:0 0 0 3px rgba(21,163,104,.12)}
+.location-detect:disabled{opacity:.6;cursor:wait}
 .account-route-metrics{display:block;margin-top:9px;color:#0877a5;font-size:12px;font-weight:600;line-height:1.45}
