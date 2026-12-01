@@ -19,14 +19,7 @@
       <div class="account-favorites-heading">
         <div><span class="account-eyebrow">QUICK DISCOVERY</span><h2 id="account-favorites-title">Discover Favorite Categories</h2><p>Choose a category to see matching services and requests below.</p></div>
       </div>
-      <div class="account-favorite-grid" id="account-favorite-grid" role="group" aria-label="Choose a favorite service category">
-        <button class="account-favorite-card" type="button" data-favorite-category="Home & Repairs" aria-pressed="false"><span class="account-favorite-check" aria-hidden="true">✓</span><span class="account-favorite-icon">⌂</span><strong>Home &amp; Repairs</strong><small>Home care and fixes</small></button>
-        <button class="account-favorite-card" type="button" data-favorite-category="Elderly & Family Care" aria-pressed="false"><span class="account-favorite-check" aria-hidden="true">✓</span><span class="account-favorite-icon">♡</span><strong>Elderly &amp; Family Care</strong><small>Support for loved ones</small></button>
-        <button class="account-favorite-card" type="button" data-favorite-category="Shopping & Errands" aria-pressed="false"><span class="account-favorite-check" aria-hidden="true">✓</span><span class="account-favorite-icon">▣</span><strong>Shopping &amp; Errands</strong><small>Everyday tasks and errands</small></button>
-        <button class="account-favorite-card" type="button" data-favorite-category="Personal Assistant" aria-pressed="false"><span class="account-favorite-check" aria-hidden="true">✓</span><span class="account-favorite-icon">✦</span><strong>Personal Assistant</strong><small>A helping hand each day</small></button>
-        <button class="account-favorite-card" type="button" data-favorite-category="Companion Support" aria-pressed="false"><span class="account-favorite-check" aria-hidden="true">✓</span><span class="account-favorite-icon">◎</span><strong>Companion Support</strong><small>Company and practical help</small></button>
-        <button class="account-favorite-card" type="button" data-favorite-category="Daily Life Assistance" aria-pressed="false"><span class="account-favorite-check" aria-hidden="true">✓</span><span class="account-favorite-icon">✳</span><strong>Daily Life Assistance</strong><small>Flexible help for daily living</small></button>
-      </div>
+      <div class="account-favorite-grid" id="account-favorite-grid" role="group" aria-label="Choose a favorite service category"><p class="account-category-loading">Loading service categories…</p></div>
     </section>
     <div class="account-feed-heading"><div><span class="account-eyebrow">DISCOVER ON DLA</span><h2>Services &amp; Job Posts</h2><p id="account-feed-count">Loading the latest posts…</p></div><a href="#find-jobs" class="account-all-jobs">Explore job board →</a></div>
     <div class="account-post-grid" id="account-post-grid" aria-live="polite"><div class="account-feed-loading">Loading services and opportunities…</div></div>
@@ -152,7 +145,7 @@
    <section class="dla-service-card dla-service-step-panel is-active" data-service-panel="1">
     <div class="dla-service-card-heading"><span>01</span><div><h2>Service information</h2><p>Tell customers what you do, your skills and the experience you bring.</p></div></div>
     <label>Service Title<input name="title" required maxlength="120" placeholder="e.g. Computer Repair & IT Support"></label>
-    <label>Category<select name="category" required><option value="">Choose a category</option><option>Home & Repairs</option><option>Elderly & Family Care</option><option>Shopping & Errands</option><option>Personal Assistant</option><option>Companion Support</option><option>Daily Life Assistance</option><option>Computer & IT Services</option><option>Education & Tutoring</option><option>Business & Professional Services</option><option>Beauty & Personal Care</option><option>Transport & Delivery</option><option>Other Services</option></select></label>
+    <label>Category<select name="category" required><option value="">Loading approved categories…</option></select></label>
     <label>Skills &amp; Specialities<input name="skills" maxlength="300" placeholder="e.g. Hardware repair, Windows, networking, troubleshooting"></label>
     <label>Service Description<textarea name="description" required rows="5" maxlength="3000" placeholder="Describe your service, what you can help with and what makes your work reliable."></textarea></label>
     <div class="dla-service-two-col"><label>Experience<input name="experience" maxlength="80" placeholder="e.g. 3 years / 5+ years"></label><label>Service Availability<select name="service_mode" required><option value="onsite">On-site</option><option value="online">Online / Remote</option><option value="both">On-site &amp; Online</option></select></label></div>
@@ -171,7 +164,8 @@
      <div class="dla-bangladesh-address" hidden><label>Thana / Upazila<input name="thana_upazila" maxlength="100" placeholder="Thana / Upazila"></label><label>Post Office<input name="post_office" maxlength="100" placeholder="Post office"></label></div>
      <label>Postal / ZIP Code<input name="postal_code" maxlength="24" autocomplete="postal-code" placeholder="Postal or ZIP code"></label>
     </div>
-    <p class="dla-service-privacy"><span>◇</span> Your full street address stays private. Customers will see only your city/region and country on the public service listing.</p>
+    <div class="dla-service-gps-control"><button type="button" class="dla-service-secondary" id="dla-service-use-gps">◎ Use GPS for service area</button><span id="dla-service-gps-status" role="status">GPS location is optional; it helps customers find the nearest provider. Your exact coordinates remain private.</span><input type="hidden" name="service_latitude"><input type="hidden" name="service_longitude"></div>
+    <p class="dla-service-privacy"><span>◇</span> Your full street address and exact GPS coordinates stay private. Customers see only your approximate service area and distance.</p>
     <div class="dla-service-step-actions"><button type="button" class="dla-service-secondary" data-service-back="1">← Back</button><button type="button" class="dla-service-primary" data-service-next="3">Next: Pricing &amp; Publish <span>→</span></button></div>
    </section>
    <section class="dla-service-card dla-service-step-panel" data-service-panel="3" hidden>
