@@ -96,7 +96,7 @@
 
     function fillPersonalProfile(user){
       if(!user||!profilePage)return;
-      const meta=user.user_metadata||{},name=String(meta.full_name||meta.name||"").trim().split(/\\s+/);
+      const meta=user.user_metadata||{},name=String(meta.full_name||meta.name||"").trim().split(" ").filter(Boolean);
       const form=profilePage.querySelector("#dla-personal-form");
       if(!form)return;
       form.elements.first_name.value=meta.first_name||name[0]||"";
