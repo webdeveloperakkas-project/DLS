@@ -297,3 +297,40 @@ body{background:#F2F9FC;color:#243746}.brand-mark,.language-globe,.eyebrow,.mobi
  .site-header.is-authenticated .desktop-nav{display:none!important}
  .site-header.is-authenticated .find-services-nav{display:none!important}
 }
+
+
+/* Desktop account menu: anchor the panel to the menu button, not the viewport edge. */
+@media(min-width:861px){
+ .site-header.is-authenticated{position:relative!important;z-index:70!important}
+ .site-header.is-authenticated .mobile-panel{
+   position:absolute!important;
+   top:calc(100% + 8px)!important;
+   left:max(28px,calc((100vw - 1240px)/2 + 28px))!important;
+   right:auto!important;
+   bottom:auto!important;
+   width:min(360px,calc(100vw - 56px))!important;
+   height:auto!important;
+   max-height:calc(100dvh - 112px)!important;
+   overflow-x:hidden!important;
+   overflow-y:auto!important;
+   padding:22px 20px 24px!important;
+   border:1px solid #DCEEF5!important;
+   border-radius:17px!important;
+   box-shadow:0 18px 48px rgba(20,63,83,.19)!important;
+   transform:translateY(-10px)!important;
+   visibility:hidden!important;
+   pointer-events:none!important;
+   transition:transform .26s cubic-bezier(.2,.75,.25,1),visibility .26s ease!important;
+   z-index:101!important;
+ }
+ .site-header.is-authenticated .mobile-panel.is-open{
+   transform:translateY(0)!important;
+   visibility:visible!important;
+   pointer-events:auto!important;
+ }
+ .site-header.is-authenticated .mobile-panel-backdrop{
+   position:fixed!important;
+   inset:0!important;
+   z-index:69!important;
+ }
+}
