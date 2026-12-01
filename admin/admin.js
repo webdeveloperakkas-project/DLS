@@ -39,9 +39,26 @@ async function start(){
 }
 $("#login-form").addEventListener("submit",async e=>{e.preventDefault();if(needConfig())return;if(!db){$("#login-notice").textContent="Supabase is still connecting. Please refresh and try again.";return;}const f=new FormData(e.currentTarget);const {data,error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){$("#login-notice").textContent=error.message;return;}const {data:admin,error:roleError}=await db.from("dla_admins").select("user_id").eq("user_id",data.user.id).maybeSingle();if(roleError||!admin){await db.auth.signOut();$("#login-notice").textContent="This account does not have DLA administrator permission.";return;}showApp(data.user);});
 $("#logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
-function navigate(view){$$(".view").forEach(v=>v.hidden=v.id!=="view-"+view);$$(".side-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));$("#page-title").textContent=({overview:"Overview",categories:"Header categories",languages:"Languages",media:"Image library",content:"Site content",services:"Service Management"})[view];}
-$$(".side-link").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));$$("[data-jump]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.jump)));
-async function loadAll(){await Promise.all([loadCategories(),loadLanguages(),loadMedia(),loadContent(),loadServices()]);}
+const serviceViews=["find-services","post-request","offer-service","my-services","my-bookings"];
+const viewTitles={overview:"Overview",categories:"Header categories",languages:"Languages",media:"Image library",content:"Site content","find-services":"Find Services","post-request":"Post a Request","offer-service":"Offer a Service","my-services":"My Services","my-bookings":"My Bookings"};
+function navigate(view){
+ $$(".view").forEach(v=>v.hidden=v.id!=="view-"+view);
+ $$(".side-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ $$(".side-sublink").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ const inServiceGroup=serviceViews.includes(view);
+ $("#service-menu-group").classList.toggle("group-active",inServiceGroup);
+ if(inServiceGroup){$("#service-submenu").hidden=false;$("#service-menu-toggle").setAttribute("aria-expanded","true");}
+ $("#page-title").textContent=viewTitles[view]||"Overview";
+ if(view==="offer-service") loadServices();
+}
+$$(".side-link[data-view]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));
+$$(".side-sublink").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));
+$("#service-menu-toggle").addEventListener("click",()=>{
+ const submenu=$("#service-submenu"),open=submenu.hidden;
+ submenu.hidden=!open;$("#service-menu-toggle").setAttribute("aria-expanded",String(open));
+});
+$$("[data-jump]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.jump)));
+async function loadAll(){await Promise.all([loadCategories(),loadLanguages(),loadMedia(),loadContent()]);}
 async function fetchRows(table,order="sort_order"){const {data,error}=await db.from(table).select("*").order(order,{ascending:true});if(error)throw error;return data||[];}
 async function loadCategories(){try{const rows=await fetchRows("dla_categories");$("#stat-categories").textContent=rows.filter(x=>x.is_active).length;$("#category-list").innerHTML=rows.length?rows.map(x=>`<div class="data-row"><span class="mini-icon">${esc(x.icon||"◈")}</span><div class="row-main"><b>${esc(x.name)}</b><small>${esc(x.description||x.href||"")}</small></div><span class="status ${x.is_active?"":"off"}">${x.is_active?"Visible":"Hidden"}</span><div class="row-actions"><button class="small-btn" data-edit-cat="${x.id}">Edit</button><button class="small-btn danger" data-delete-cat="${x.id}">Delete</button></div></div>`).join(""):'<div class="empty">No categories yet. Add your first category.</div>';$$("[data-edit-cat]").forEach(b=>b.onclick=()=>editCategory(rows.find(x=>x.id===b.dataset.editCat)));$$("[data-delete-cat]").forEach(b=>b.onclick=()=>removeRow("dla_categories",b.dataset.deleteCat,loadCategories));}catch(e){say("Could not load categories: "+e.message,true);}}
 function editCategory(row){editingCategory=row||null;const f=$("#category-form");f.reset();$("#category-dialog-title").textContent=row?"Edit category":"Add category";for(const k of ["id","name","description","icon","href","sort_order","is_active"])if(row&&f.elements[k])f.elements[k].type==="checkbox"?f.elements[k].checked=row[k]:f.elements[k].value=row[k]??"";if(!row){f.elements.sort_order.value="0";f.elements.href.value="#services";f.elements.is_active.checked=true;}$("#category-dialog").showModal();}
