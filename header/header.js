@@ -76,7 +76,24 @@
     trigger.addEventListener("click", () => { menu.hidden = !menu.hidden; trigger.setAttribute("aria-expanded",String(!menu.hidden)); });
     document.addEventListener("click", e => { if (!e.target.closest(".nav-category-wrap")) closeDesktop(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDesktop(); setMobile(false); } });
-    const setMobile = open => { mobilePanel.classList.toggle("is-open",open); mobileBackdrop.classList.toggle("is-open",open); mobilePanel.setAttribute("aria-hidden",String(!open)); mobileToggle.setAttribute("aria-expanded",String(open)); mobileToggle.setAttribute("aria-label",open?"Close menu":"Open menu"); document.body.classList.toggle("menu-open",open); };
+    const setMobile = open => {
+      if (open) {
+        mobilePanel.inert = false;
+        mobilePanel.removeAttribute("inert");
+        mobilePanel.setAttribute("aria-hidden","false");
+      } else {
+        if (mobilePanel.contains(document.activeElement)) mobileToggle.focus();
+        mobilePanel.inert = true;
+        mobilePanel.setAttribute("inert","");
+        mobilePanel.setAttribute("aria-hidden","true");
+      }
+      mobilePanel.classList.toggle("is-open",open);
+      mobileBackdrop.classList.toggle("is-open",open);
+      mobileToggle.setAttribute("aria-expanded",String(open));
+      mobileToggle.setAttribute("aria-label",open?"Close menu":"Open menu");
+      document.body.classList.toggle("menu-open",open);
+    };
+    mobilePanel.inert = !mobilePanel.classList.contains("is-open");
     mobileToggle.addEventListener("click", () => setMobile(!mobilePanel.classList.contains("is-open")));
     mobileClose.addEventListener("click", () => setMobile(false));
     mobileBackdrop.addEventListener("click", () => setMobile(false));
