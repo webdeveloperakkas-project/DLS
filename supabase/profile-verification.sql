@@ -18,7 +18,7 @@ create index if not exists dla_verification_user_created_idx
   on public.dla_verification_submissions(user_id, created_at desc);
 
 alter table public.dla_verification_submissions enable row level security;
-grant select, insert on public.dla_verification_submissions to authenticated;
+grant select, insert, update on public.dla_verification_submissions to authenticated;
 
 drop policy if exists "Users can view own verification submissions" on public.dla_verification_submissions;
 create policy "Users can view own verification submissions"
