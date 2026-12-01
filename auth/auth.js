@@ -2,7 +2,7 @@
   const main = document.getElementById("main-content");
   if (!main) return;
   const config = window.DLA_SUPABASE_CONFIG || {};
-  let db = null, homeMarkup = "", currentUser = null, initialized = false;
+  let db = null, currentUser = null, initialized = false;
   const esc = value => String(value || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const brandMark = '<span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5 35.5 12.4v15.2L20 36.5 4.5 27.6V12.4L20 3.5Z" fill="currentColor" opacity=".13"/><path d="m12 20.4 5.2 5.1 11.3-11.3" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 3.5 35.5 12.4v15.2L20 36.5 4.5 27.6V12.4L20 3.5Z" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>';
   function pageMarkup(mode) {
@@ -74,10 +74,13 @@
     if(error)showMessage(error.message);else showMessage("If an account exists for this email, a password reset link has been sent.","success");
   }
   function renderRoute(){
-    if(!homeMarkup)return;
     const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();
-    if(route==="login"||route==="signup"){
-      main.innerHTML=pageMarkup(route);
+    const authRoute=route==="login"||route==="signup";
+    const existingAuth=main.querySelector(".auth-page");
+    if(authRoute){
+      main.querySelectorAll(".home-page,.account-home,.find-jobs-page").forEach(section=>{section.hidden=true;});
+      if(existingAuth)existingAuth.remove();
+      main.insertAdjacentHTML("beforeend",pageMarkup(route));
       main.querySelector("#dla-auth-form").addEventListener("submit",e=>submitAuth(e,route));
       main.querySelectorAll(".auth-password-toggle").forEach(toggle=>toggle.addEventListener("click",()=>{
         const input=toggle.parentElement.querySelector("input");const show=input.type==="password";input.type=show?"text":"password";toggle.textContent=show?"Hide":"Show";
@@ -85,7 +88,8 @@
       main.querySelector("#auth-forgot")?.addEventListener("click",forgotPassword);
       document.title=(route==="signup"?"Create account":"Log in")+" | DLA — Daily Life Assistant";
     }else{
-      if(main.querySelector(".auth-page"))main.innerHTML=homeMarkup;
+      existingAuth?.remove();
+      main.querySelectorAll(".home-page,.account-home,.find-jobs-page").forEach(section=>{section.hidden=false;});
       document.title="DLA — Daily Life Assistant";
     }
   }
@@ -93,7 +97,7 @@
     if(initialized)return;
     const home=main.querySelector(".home-page");
     if(!home)return;
-    initialized=true;homeMarkup=main.innerHTML;
+    initialized=true;
     if(config.url&&config.anonKey&&window.supabase){
       db=window.dlaGetClient();
       db.auth.getSession().then(({data})=>updateHeader(data.session?.user||null)).catch(()=>{});
@@ -101,8 +105,7 @@
     }
     renderRoute();
     window.addEventListener("hashchange",renderRoute);
-    const observer=new MutationObserver(()=>{if(!main.querySelector(".auth-page")&&main.querySelector(".home-page")){homeMarkup=main.innerHTML;}});
-    observer.observe(main,{childList:true});
+
   }
   const observer=new MutationObserver(boot);observer.observe(main,{childList:true,subtree:true});boot();
 })();

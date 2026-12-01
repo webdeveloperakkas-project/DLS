@@ -365,3 +365,7 @@ body{background:#F2F9FC;color:#243746}.hero-section{background:radial-gradient(e
 .account-home .account-feed-heading{max-width:1240px;margin:0 auto 15px}
 .account-home .account-post-grid,.account-home .account-load-more,.account-home .account-detail-panel{max-width:1240px;margin-left:auto;margin-right:auto}
 @media(max-width:760px){.account-home{padding:18px 14px 40px}.account-home .hero-search.account-search-mode{padding:17px}.account-home .hero-search.account-search-mode .search-controls{grid-template-columns:1fr}.account-home .hero-search.account-search-mode .hero-popular{flex-wrap:wrap}}
+
+
+/* Keep the DLA hero clean: remove decorative ring outlines above the hero content. */
+.hero-section::before,.hero-section::after{content:none!important;display:none!important}
