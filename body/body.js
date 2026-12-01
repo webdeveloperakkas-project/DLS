@@ -92,7 +92,7 @@
       const metadataName=user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split("@")[0]||"there";
       heading.textContent=greeting+", "+metadataName+"!";
     }
-    function setAccountState(user){accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";const profileRoute=route==="my-profile";accountHome.hidden=!signed||authRoute||profileRoute;profilePage.hidden=!signed||!profileRoute;homePage.hidden=authRoute||signed||route==="find-jobs"||profileRoute;jobsPage.hidden=authRoute||route!=="find-jobs";moveSearchForAccount(signed);if(signed){updateAccountWelcome(user);if(!accountPosts.length)loadAccountPosts();if(profileRoute)fillPersonalProfile(user);}}
+    function setAccountState(user){accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";const profileRoute=route==="my-profile"&&signed;accountHome.hidden=!signed||authRoute||profileRoute;profilePage.hidden=!signed||!profileRoute;homePage.hidden=authRoute||signed||route==="find-jobs"||profileRoute;jobsPage.hidden=authRoute||route!=="find-jobs";moveSearchForAccount(signed);if(signed){updateAccountWelcome(user);if(!accountPosts.length)loadAccountPosts();if(profileRoute)fillPersonalProfile(user);}}
 
     function fillPersonalProfile(user){
       if(!user||!profilePage)return;
@@ -114,17 +114,17 @@
     profilePage.querySelector("#dla-personal-form").addEventListener("submit",async event=>{
       event.preventDefault();
       const form=event.currentTarget,button=form.querySelector('[type="submit"]'),fd=new FormData(form);
-      const first=String(fd.get("first_name")||"").trim(),last=String(fd.get("last_name")||"").trim(),email=String(fd.get("email")||"").trim(),phone=String(fd.get("phone")||"").trim();
+      const first=String(fd.get("first_name")||"").trim(),last=String(fd.get("last_name")||"").trim(),email=String(fd.get("email")||"").trim(),phone=String(fd.get("phone")||"").trim(),emailChanged=email!==accountUser?.email;
       if(!accountClient){setProfileStatus("dla-personal-status","Supabase is not connected. Your details cannot be saved yet.",true);return;}
       button.disabled=true;button.textContent="Saving…";setProfileStatus("dla-personal-status","");
       try{
         const update={data:{...(accountUser?.user_metadata||{}),first_name:first,last_name:last,full_name:[first,last].filter(Boolean).join(" "),phone}};
-        if(email&&email!==accountUser?.email)update.email=email;
+        if(email&&emailChanged)update.email=email;
         const {data,error}=await accountClient.auth.updateUser(update);
         if(error)throw error;
         accountUser=data.user||accountUser;window.DLA_CURRENT_USER=accountUser;
         window.dispatchEvent(new CustomEvent("dla:auth-state",{detail:{user:accountUser}}));
-        setProfileStatus("dla-personal-status",email!==accountUser?.email?"Profile saved. Check your new email address to confirm the change.":"Your personal details have been saved.");
+        setProfileStatus("dla-personal-status",emailChanged?"Profile details saved. Check your new email address to confirm the email change.":"Your personal details have been saved.");
       }catch(error){setProfileStatus("dla-personal-status",error.message||"Could not save your details.",true);}
       finally{button.disabled=false;button.innerHTML='Save Personal Details <span>→</span>';}
     });
