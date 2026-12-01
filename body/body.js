@@ -184,7 +184,7 @@
 
     let accountPosts=[],accountVisible=10,accountUser=null,selectedFavoriteCategory="";
     const accountClient=cmsConfig.url&&cmsConfig.anonKey&&window.supabase?window.dlaGetClient():null;
-    let serviceCategories=[],currentSearchCoords=null,discoveryReloadTimer=null;
+    let serviceCategories=[],currentSearchCoords=null,discoveryReloadTimer=null,liveTrackingWatchId=null,lastLiveRefreshAt=0;const routeMetricsCache=new Map();
     async function loadServiceCategories(){
       if(!accountClient)return;
       const {data,error}=await accountClient.from("dla_service_categories").select("id,name,description,icon,is_active,is_featured,sort_order").eq("is_active",true).order("sort_order",{ascending:true}).order("name",{ascending:true});
@@ -205,13 +205,34 @@
     function renderAccountPosts(){
       const grid=mount.querySelector("#account-post-grid");if(!grid)return;
       const keyword=form.elements.service.value.trim().toLowerCase(),loc=form.elements.location.value.trim().toLowerCase();
-      const filtered=accountPosts.filter(p=>(!selectedFavoriteCategory||(p.kind==="service"&&String(p.category||"").trim().toLowerCase()===selectedFavoriteCategory.toLowerCase()))&&(!keyword||[p.title,p.description,p.category,p.location_name,p.country].join(" ").toLowerCase().includes(keyword))&&(!loc||[p.location_name,p.country].join(" ").toLowerCase().includes(loc)));
+      const filtered=accountPosts.filter(p=>(!selectedFavoriteCategory||(p.kind==="service"&&String(p.category||"").trim().toLowerCase()===selectedFavoriteCategory.toLowerCase()))&&(!keyword||[p.title,p.description,p.category,p.location_name,p.country].join(" ").toLowerCase().includes(keyword))&&(!loc||!!currentSearchCoords||[p.location_name,p.country].join(" ").toLowerCase().includes(loc)));
       filtered.sort((a,b)=>{if(a.kind!==b.kind)return a.kind==="service"?-1:1;if(a.kind==="service"&&currentSearchCoords){const da=a.distance_km==null?Infinity:Number(a.distance_km),db=b.distance_km==null?Infinity:Number(b.distance_km);return da-db;}return new Date(b.created_at)-new Date(a.created_at);});
       const visible=filtered.slice(0,accountVisible);
       mount.querySelector("#account-feed-count").textContent="Showing "+visible.length+" of "+filtered.length+" matching posts"+(selectedFavoriteCategory?" in "+selectedFavoriteCategory:"");
-      grid.innerHTML=visible.length?visible.map(p=>'<button class="account-post-card" type="button" data-account-post="'+accountSafe(p.id)+'" data-account-kind="'+p.kind+'"><div class="account-post-top"><span class="account-post-type '+(p.kind==="service"?"is-service":"is-job")+'">'+(p.kind==="service"?"Service Offered":"Job Request")+'</span><span class="account-post-date">'+accountSafe(p.dateLabel)+'</span></div><h3>'+accountSafe(p.title)+'</h3><p class="account-post-description">'+accountSafe((p.description||"").slice(0,150))+(String(p.description||"").length>150?"…":"")+'</p><div class="account-post-meta"><span>⌖ '+accountSafe([p.location_name,p.country].filter(Boolean).join(", ")||"Location not specified")+(p.kind==="service"&&p.distance_km!==null&&p.distance_km!==undefined?' · '+Number(p.distance_km).toFixed(1)+' km away':'')+'</span>'+(p.priceLabel?'<b>'+accountSafe(p.priceLabel)+'</b>':"")+'</div><span class="account-post-link">View details <b>→</b></span></button>').join(""):'<div class="account-feed-empty"><strong>No matching posts found</strong><p>Try another keyword or filter to discover more on DLA.</p></div>';
+      grid.innerHTML=visible.length?visible.map(p=>'<button class="account-post-card" type="button" data-account-post="'+accountSafe(p.id)+'" data-account-kind="'+p.kind+'"><div class="account-post-top"><span class="account-post-type '+(p.kind==="service"?"is-service":"is-job")+'">'+(p.kind==="service"?"Service Offered":"Job Request")+'</span><span class="account-post-date">'+accountSafe(p.dateLabel)+'</span></div><h3>'+accountSafe(p.title)+'</h3><p class="account-post-description">'+accountSafe((p.description||"").slice(0,150))+(String(p.description||"").length>150?"…":"")+'</p><div class="account-post-meta"><span>⌖ '+accountSafe([p.location_name,p.country].filter(Boolean).join(", ")||"Location not specified")+(p.kind==="service"&&p.distance_km!==null&&p.distance_km!==undefined?' · '+Number(p.distance_km).toFixed(1)+' km straight-line':'')+'</span>'+(p.priceLabel?'<b>'+accountSafe(p.priceLabel)+'</b>':"")+'</div>'+(p.kind==="service"&&currentSearchCoords?'<small class="account-route-metrics" data-route-service="'+accountSafe(p.id)+'">Checking road route…</small>':"")+'<span class="account-post-link">View details <b>→</b></span></button>').join(""):'<div class="account-feed-empty"><strong>No matching posts found</strong><p>Try another keyword or filter to discover more on DLA.</p></div>';
       grid.querySelectorAll("[data-account-post]").forEach(card=>card.addEventListener("click",()=>showAccountDetail(card.dataset.accountPost,card.dataset.accountKind)));
       const more=mount.querySelector("#account-load-more");more.hidden=filtered.length<=accountVisible;
+      if(currentSearchCoords&&accountUser)loadVisibleRouteMetrics(visible.filter(p=>p.kind==="service").slice(0,5));
+    }
+    async function loadVisibleRouteMetrics(services){
+      if(!accountClient||!currentSearchCoords||!services.length)return;
+      const origin=currentSearchCoords,originKey=origin.latitude.toFixed(3)+","+origin.longitude.toFixed(3);
+      await Promise.all(services.map(async service=>{
+        const node=mount.querySelector('[data-route-service="'+CSS.escape(String(service.id))+'"]');if(!node)return;
+        const cacheKey=String(service.id)+"@"+originKey,cached=routeMetricsCache.get(cacheKey);
+        if(cached&&cached.expires>Date.now()){node.textContent=cached.label;return;}
+        node.textContent="Calculating road distance and ETA…";
+        try{
+          const {data,error}=await accountClient.functions.invoke("dla-route-metrics",{body:{service_id:service.id,origin_lat:origin.latitude,origin_lng:origin.longitude}});
+          if(error)throw error;
+          if(!data||!Number.isFinite(Number(data.distance_km))||!Number.isFinite(Number(data.duration_minutes)))throw new Error("Route data unavailable");
+          const km=Number(data.distance_km).toFixed(1),mins=Math.max(1,Math.round(Number(data.duration_minutes)));
+          const eta=mins<60?"about "+mins+" min":"about "+Math.floor(mins/60)+" hr "+(mins%60?mins%60+" min":"");
+          const label="Road route: "+km+" km · "+eta;
+          routeMetricsCache.set(cacheKey,{label,expires:Date.now()+60000});
+          const current=mount.querySelector('[data-route-service="'+CSS.escape(String(service.id))+'"]');if(current)current.textContent=label;
+        }catch(error){const current=mount.querySelector('[data-route-service="'+CSS.escape(String(service.id))+'"]');if(current)current.textContent="Road distance & ETA unavailable";console.warn("DLA routing estimate unavailable:",error?.message||error);}
+      }));
     }
     function showAccountDetail(id,kind){
       const post=accountPosts.find(p=>String(p.id)===String(id)&&p.kind===kind);if(!post)return;
@@ -428,7 +449,7 @@
       if (locked) {
         locationInput.removeAttribute("readonly");
         locationInput.value = "";
-        currentSearchCoords=null;
+        stopLiveTracking(false);currentSearchCoords=null;routeMetricsCache.clear();
         locationInput.placeholder = "Type city, area or country";
         changeLocation.textContent = "Save";
         locationInput.focus();
@@ -453,7 +474,38 @@
       });
     });
 
+    const liveTrackingButton=form.querySelector(".location-live-toggle");
+    function stopLiveTracking(showMessage=true){
+      if(liveTrackingWatchId!==null){navigator.geolocation.clearWatch(liveTrackingWatchId);liveTrackingWatchId=null;}
+      if(liveTrackingButton){liveTrackingButton.setAttribute("aria-pressed","false");liveTrackingButton.textContent="◎ Live Tracking: Off";}
+      if(showMessage)feedback.textContent="Live tracking stopped. Your last detected location is still available for this search.";
+    }
+    function applyLivePosition(position){
+      const {latitude,longitude}=position.coords;
+      currentSearchCoords={latitude,longitude};
+      locationInput.value="Live GPS location";
+      locationInput.setAttribute("readonly","");
+      changeLocation.textContent="Change";
+      feedback.textContent="Live GPS is updating while this page remains open. Road distance and ETA refresh periodically.";
+      const now=Date.now();
+      if(now-lastLiveRefreshAt>12000){lastLiveRefreshAt=now;loadAccountPosts();}
+    }
+    liveTrackingButton?.addEventListener("click",()=>{
+      if(liveTrackingWatchId!==null){stopLiveTracking();return;}
+      if(!navigator.geolocation){feedback.textContent="Live GPS tracking is not available in this browser.";return;}
+      liveTrackingButton.disabled=true;feedback.textContent="Requesting GPS permission to start live tracking…";
+      liveTrackingWatchId=navigator.geolocation.watchPosition(position=>{
+        applyLivePosition(position);
+        if(liveTrackingButton){liveTrackingButton.disabled=false;liveTrackingButton.setAttribute("aria-pressed","true");liveTrackingButton.textContent="◎ Live Tracking: On";}
+      },error=>{
+        stopLiveTracking(false);
+        feedback.textContent=error.code===1?"Location permission was denied. Live tracking was not started.":"Live GPS signal was lost. Tracking has been stopped.";
+        if(liveTrackingButton)liveTrackingButton.disabled=false;
+      },{enableHighAccuracy:true,timeout:20000,maximumAge:5000});
+    });
+    window.addEventListener("beforeunload",()=>{if(liveTrackingWatchId!==null)navigator.geolocation.clearWatch(liveTrackingWatchId);});
     form.querySelector(".location-detect").addEventListener("click", () => {
+      stopLiveTracking(false);
       if (!navigator.geolocation) {
         feedback.textContent = "Location detection is not available in this browser. Please enter your area.";
         return;
@@ -471,13 +523,13 @@
           locationInput.value = area || data.display_name || `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
           locationInput.setAttribute("readonly", "");
           changeLocation.textContent = "Change";
-          feedback.textContent = "Your current location has been detected. Nearby services are now ranked by distance.";
+          feedback.textContent = "Location detected. Straight-line distance is shown immediately; road distance and ETA are requested separately.";
           loadAccountPosts();
         } catch {
           locationInput.value = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
           locationInput.setAttribute("readonly", "");
           changeLocation.textContent = "Change";
-          feedback.textContent = "Location detected. Nearby services are now ranked by distance.";
+          feedback.textContent = "Location detected. Straight-line distance is shown immediately; road distance and ETA are requested separately.";
           loadAccountPosts();
         }
       }, error => {
