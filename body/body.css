@@ -473,3 +473,33 @@ body{background:#F2F9FC;color:#243746}.hero-section{background:radial-gradient(e
  .account-home .account-search-card .hero-search.account-search-mode .hero-search-submit{min-height:46px}
  .account-home .account-search-card .hero-search.account-search-mode .hero-popular{flex-wrap:wrap}
 }
+
+
+/* DLA dashboard discovery: two distinct blue panels, search first. */
+.account-home .account-search-card,
+.account-home .account-favorites{
+  max-width:1240px;padding:22px 24px;
+  border:1px solid rgba(255,255,255,.22);border-radius:20px;
+  background:linear-gradient(132deg,#15A3D6 0%,#0877A5 100%);
+  box-shadow:0 16px 36px rgba(8,119,165,.16);
+}
+.account-home .account-search-card{margin:0 auto 20px}
+.account-home .account-search-card .account-search-slot{margin:0}
+.account-home .account-search-card .hero-search.account-search-mode .search-heading span{color:rgba(255,255,255,.84)}
+.account-home .account-search-card .hero-search.account-search-mode .search-heading strong{color:#fff}
+.account-home .account-search-card .hero-search.account-search-mode .hero-popular>span{color:rgba(255,255,255,.92)}
+.account-home .account-search-card .hero-search.account-search-mode .hero-popular button{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.34);color:#fff}
+.account-home .account-search-card .hero-search.account-search-mode .hero-popular button:hover{background:#fff;color:#0877A5}
+.account-home .account-search-card .hero-search.account-search-mode .location-feedback{color:rgba(255,255,255,.9)}
+.account-home .account-search-card .hero-search.account-search-mode .search-field,
+.account-home .account-search-card .hero-search.account-search-mode .search-location{background:#fff;border-color:rgba(255,255,255,.72)}
+.account-home .account-favorites{margin:0 auto 26px}
+.account-home .account-favorites-heading h2{color:#fff}
+.account-home .account-favorites-heading p{color:rgba(255,255,255,.86)}
+.account-home .account-favorites-heading .account-eyebrow{color:#DDF6FF}
+.account-home .account-favorite-card{background:#fff;border-color:rgba(255,255,255,.72)}
+.account-home .account-favorite-card.is-selected{background:#FFFDF5;border-color:#F5D66B}
+@media(max-width:760px){
+ .account-home .account-search-card{margin-bottom:15px;padding:17px 14px;border-radius:17px}
+ .account-home .account-favorites{margin-bottom:21px;padding:17px 14px;border-radius:17px}
+}
