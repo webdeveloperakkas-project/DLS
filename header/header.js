@@ -63,6 +63,26 @@
         }
       } catch (error) { console.warn("DLA CMS navigation data unavailable:", error); }
     }
+    const mobileCategoryTrigger = mount.querySelector(".mobile-category-trigger");
+    const mobileCategoryList = mount.querySelector(".mobile-category-list");
+    const populateMobileCategories = () => {
+      if (!mobileCategoryList || mobileCategoryList.children.length) return;
+      mount.querySelectorAll(".mega-grid .mega-item").forEach(item => {
+        const link = document.createElement("a");
+        link.href = item.getAttribute("href") || "#services";
+        link.textContent = item.querySelector("b")?.textContent?.trim() || item.textContent.trim();
+        mobileCategoryList.appendChild(link);
+      });
+    };
+    populateMobileCategories();
+    mobileCategoryTrigger?.addEventListener("click", () => {
+      const expanded = mobileCategoryTrigger.getAttribute("aria-expanded") === "true";
+      mobileCategoryTrigger.setAttribute("aria-expanded", String(!expanded));
+      mobileCategoryList.hidden = expanded;
+      const plus = mobileCategoryTrigger.querySelector(".mobile-category-plus");
+      if (plus) plus.textContent = expanded ? "+" : "−";
+    });
+    mobileCategoryList?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => setMobile(false)));
     mount.querySelector(".site-header")?.classList.toggle("is-authenticated",!!window.DLA_CURRENT_USER);
     mount.querySelector(".account-header-tools")?.toggleAttribute("hidden",!window.DLA_CURRENT_USER);
     mount.querySelector(".account-mobile-links")?.toggleAttribute("hidden",!window.DLA_CURRENT_USER);
