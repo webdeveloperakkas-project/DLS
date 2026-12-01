@@ -63,7 +63,8 @@
     updateProfile(window.DLA_CURRENT_USER);
     window.addEventListener("dla:auth-state",event=>updateProfile(event.detail?.user||null));
     window.addEventListener("dla:auth-state",event=>{const signed=!!event.detail?.user;mount.querySelector(".site-header")?.classList.toggle("is-authenticated",signed);mount.querySelector(".account-header-tools")?.toggleAttribute("hidden",!signed);mount.querySelector(".account-mobile-links")?.toggleAttribute("hidden",!signed);});
-    profileTrigger?.addEventListener("click",()=>{mount.querySelector(".profile-dropdown").hidden=true;profileTrigger.setAttribute("aria-expanded","false");location.hash="my-profile";});
+    profileTrigger?.addEventListener("click",()=>{const dropdown=profileMenu?.querySelector(".profile-dropdown");if(!dropdown)return;dropdown.hidden=!dropdown.hidden;profileTrigger.setAttribute("aria-expanded",String(!dropdown.hidden));});
+    profileMenu?.querySelectorAll(".profile-dropdown a").forEach(link=>link.addEventListener("click",()=>{const dropdown=profileMenu.querySelector(".profile-dropdown");dropdown.hidden=true;profileTrigger?.setAttribute("aria-expanded","false");}));
     document.addEventListener("click",event=>{if(profileMenu&&!profileMenu.contains(event.target)){profileMenu.querySelector(".profile-dropdown").hidden=true;profileTrigger?.setAttribute("aria-expanded","false");}});
     mount.addEventListener("click",async event=>{const logout=event.target.closest("[data-dla-logout]");if(!logout)return;const cfg=window.DLA_SUPABASE_CONFIG||{};if(!cfg.url||!cfg.anonKey||!window.supabase)return;const client=window.dlaGetClient();const {error}=await client.auth.signOut();if(error)alert(error.message);else{window.DLA_CURRENT_USER=null;window.dispatchEvent(new CustomEvent("dla:auth-state",{detail:{user:null}}));location.hash="";}});
     const menu = mount.querySelector(".mega-menu");
