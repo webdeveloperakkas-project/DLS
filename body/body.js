@@ -59,7 +59,7 @@
         serviceForm.elements.service_longitude.value=position.coords.longitude;
         status.textContent="Service GPS location captured. Exact coordinates remain private.";
         providerGpsButton.disabled=false;
-      },error=>{status.textContent=error.code==="1"?"Location permission was denied. You can still enter your area manually.":"Could not detect GPS. Please try again.";providerGpsButton.disabled=false;},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+      },error=>{status.textContent=error.code===1?"Location permission was denied. You can still enter your area manually.":"Could not detect GPS. Please try again.";providerGpsButton.disabled=false;},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
     });
     function showServiceStep(step){
       serviceStep=Math.max(1,Math.min(3,Number(step)||1));
@@ -123,6 +123,9 @@
       for(const name of requiredNames){const field=serviceForm.elements[name];if(field&&!field.value.trim()){const panel=field.closest("[data-service-panel]");showServiceStep(Number(panel.dataset.servicePanel));field.reportValidity();field.focus();return;}}
       const fd=new FormData(serviceForm),country=String(fd.get("country")||"").trim(),city=String(fd.get("city")||"").trim(),region=String(fd.get("state_region")||"").trim();
       const title=String(fd.get("title")||"").trim(),description=String(fd.get("description")||"").trim(),price=Number(fd.get("price")||0);
+      const gpsLatRaw=String(fd.get("service_latitude")||"").trim(),gpsLngRaw=String(fd.get("service_longitude")||"").trim();
+      const serviceMode=String(fd.get("service_mode")||"onsite");
+      if(status!=="draft"&&serviceMode!=="online"&&(!gpsLatRaw||!gpsLngRaw)){serviceStatus.textContent="Please use GPS to set your service location before publishing an on-site service. Your exact coordinates remain private.";showServiceStep(2);return;}
       if(price<0||!Number.isFinite(price)){serviceStatus.textContent="Please enter a valid price.";showServiceStep(3);return;}
       if(status==="active"&&!validateServiceStep(1)){showServiceStep(1);return;}
       if(status==="active"&&!validateServiceStep(2)){showServiceStep(2);return;}
@@ -136,8 +139,8 @@
         else{const result=await accountClient.from("dla_services").insert(payload).select("id").single();if(result.error)throw result.error;saved=result.data;editingServiceId=saved.id;}
         const privateResult=await accountClient.from("dla_service_private_locations").upsert({service_id:saved.id,...privateLocation},{onConflict:"service_id"});
         if(privateResult.error)throw privateResult.error;
-        const gpsLat=Number(fd.get("service_latitude")),gpsLng=Number(fd.get("service_longitude"));
-        if(Number.isFinite(gpsLat)&&Number.isFinite(gpsLng)&&Math.abs(gpsLat)<=90&&Math.abs(gpsLng)<=180){
+        const gpsLat=Number(gpsLatRaw),gpsLng=Number(gpsLngRaw);
+        if(gpsLatRaw&&gpsLngRaw&&Number.isFinite(gpsLat)&&Number.isFinite(gpsLng)&&Math.abs(gpsLat)<=90&&Math.abs(gpsLng)<=180){
           const geoResult=await accountClient.from("dla_service_geo_private").upsert({service_id:saved.id,provider_id:accountUser.id,latitude:gpsLat,longitude:gpsLng,location_source:"provider_gps",updated_at:new Date().toISOString()},{onConflict:"service_id"});
           if(geoResult.error)throw geoResult.error;
         }
