@@ -446,3 +446,30 @@ body{background:#F2F9FC;color:#243746}.hero-section{background:radial-gradient(e
 .account-post-card,
 .account-post-card:hover{transform:none!important}
 .account-discovery-card .account-favorite-card{transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease!important}
+
+/* Dashboard search and favorite categories are separate sections. */
+.account-home .account-favorites{position:relative;max-width:1240px;margin:0 auto 18px}
+.account-home .account-favorites-heading h2{font-size:20px}
+.account-home .account-search-card{max-width:1240px;margin:0 auto 28px;padding:18px 20px;border:1px solid #DCEEF5;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(24,70,92,.07)}
+.account-home .account-search-card .account-search-slot{max-width:none;margin:0}
+.account-home .account-search-card .hero-search.account-search-mode{padding:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+.account-home .account-search-card .hero-search.account-search-mode .search-heading{margin-bottom:12px}
+.account-home .account-search-card .hero-search.account-search-mode .search-heading strong{color:#243746}
+.account-home .account-search-card .hero-search.account-search-mode .search-controls{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:10px}
+.account-home .account-search-card .hero-search.account-search-mode .search-field,
+.account-home .account-search-card .hero-search.account-search-mode .search-location{min-height:56px;border:1px solid #DCEEF5;background:#F8FCFE}
+.account-home .account-search-card .hero-search.account-search-mode .hero-search-submit{min-width:108px;background:#0877A5;color:#fff}
+.account-home .account-search-card .hero-search.account-search-mode .hero-popular{margin-top:11px;padding-top:0}
+.account-home .account-search-card .hero-search.account-search-mode .hero-popular button{background:#EAF6FB;border-color:#D6EDF5;color:#0877A5}
+.account-home .account-search-card .hero-search.account-search-mode .location-feedback{color:#71818A}
+@media(max-width:760px){
+ .account-home .account-favorites{margin:0 0 17px}
+ .account-home .account-favorites-heading{margin-bottom:11px}
+ .account-home .account-favorites-heading h2{font-size:18px}
+ .account-home .account-search-card{margin:0 0 23px;padding:15px 13px;border-radius:15px}
+ .account-home .account-search-card .hero-search.account-search-mode{padding:0}
+ .account-home .account-search-card .hero-search.account-search-mode .search-controls{grid-template-columns:1fr}
+ .account-home .account-search-card .hero-search.account-search-mode .search-heading strong{font-size:17px}
+ .account-home .account-search-card .hero-search.account-search-mode .hero-search-submit{min-height:46px}
+ .account-home .account-search-card .hero-search.account-search-mode .hero-popular{flex-wrap:wrap}
+}
