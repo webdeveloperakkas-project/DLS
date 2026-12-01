@@ -85,8 +85,9 @@
     function updateAccountWelcome(user){
       const heading=mount.querySelector("#account-welcome-title");
       if(!heading)return;
-      const hour=new Date().getHours();
-      const greeting=hour<12?"Good Morning":hour<17?"Good Afternoon":hour<21?"Good Evening":"Good Evening";
+      const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Dhaka",hour:"numeric",hourCycle:"h23"}).formatToParts(new Date());
+      const hour=Number(parts.find(part=>part.type==="hour")?.value??0);
+      const greeting=hour<12?"Good Morning":hour<17?"Good Afternoon":"Good Evening";
       const metadataName=user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split("@")[0]||"there";
       heading.textContent=greeting+", "+metadataName+"!";
     }
