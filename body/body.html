@@ -21,8 +21,8 @@
       </div>
       <div class="account-favorite-grid" id="account-favorite-grid" role="group" aria-label="Choose a favorite service category"><p class="account-category-loading">Loading service categories…</p></div>
     </section>
-    <div class="account-feed-heading"><div><span class="account-eyebrow">DISCOVER ON DLA</span><h2>Services &amp; Job Posts</h2><p id="account-feed-count">Loading the latest posts…</p></div><a href="#find-jobs" class="account-all-jobs">Explore job board →</a></div>
-    <div class="account-post-grid" id="account-post-grid" aria-live="polite"><div class="account-feed-loading">Loading services and opportunities…</div></div>
+    <div class="account-feed-heading"><div><span class="account-eyebrow">DISCOVER ON DLA</span><h2>Services &amp; Requests</h2><p id="account-feed-count">Loading available services…</p></div></div>
+    <div class="account-post-grid" id="account-post-grid" aria-live="polite"><div class="account-feed-loading">Loading available services…</div></div>
     <button class="account-load-more" id="account-load-more" type="button" hidden>Load More <span>↓</span></button>
     <div class="account-detail-panel" id="account-detail-panel" hidden aria-live="polite"></div>
   </div>
@@ -182,21 +182,13 @@
 </section>
 <section class="dla-my-services-page" id="my-services" hidden aria-labelledby="dla-my-services-title"><div class="dla-my-services-shell"><div class="dla-service-intro"><a class="dla-service-back" href="#account-home">← Back to dashboard</a><span class="account-eyebrow">YOUR PROVIDER SPACE</span><h1 id="dla-my-services-title">My Services</h1><p>Manage the services you offer on DLA.</p></div><div class="dla-my-services-toolbar"><span id="dla-my-services-count">Your service posts</span><a href="#offer-service">＋ Create a Service</a></div><div id="dla-my-services-list" class="dla-my-services-list" aria-live="polite"><p>Loading your services…</p></div></div></section>
 
-<section class="find-jobs-page" id="find-jobs" hidden aria-labelledby="find-jobs-title">
-<div class="jobs-shell"><div class="jobs-heading"><div><span class="jobs-eyebrow">GLOBAL OPPORTUNITIES</span><h1 id="find-jobs-title">Find jobs that fit <em>your life.</em></h1><p>Explore service requests posted by people around the world.</p></div><div class="jobs-live"><span></span> Live job board</div></div>
-<form class="jobs-filter-bar" id="jobs-filter-form"><label class="jobs-search-box"><span>⌕</span><input id="jobs-keyword" type="search" placeholder="Search jobs, skills or services" aria-label="Search jobs"></label>
-<label class="jobs-filter"><span>Category</span><select id="jobs-category"><option value="">All categories</option><option>Home & Repairs</option><option>Elderly & Family Care</option><option>Shopping & Errands</option><option>Personal Assistant</option><option>Companion Support</option><option>Daily Life Assistance</option></select></label>
-<label class="jobs-filter"><span>Location</span><input id="jobs-location" type="search" placeholder="City or country"></label>
-<label class="jobs-filter jobs-budget"><span>Budget</span><select id="jobs-budget"><option value="">Any budget</option><option value="0-100">$0–$100</option><option value="100-500">$100–$500</option><option value="500-1000">$500–$1,000</option><option value="1000+">$1,000+</option></select></label><button class="jobs-filter-submit" type="submit">Search jobs →</button></form>
-<div class="jobs-workspace"><section class="jobs-results" aria-label="Job posts"><div class="jobs-results-head"><div><h2>Find tasks near you</h2><p id="jobs-result-count">Loading available jobs…</p></div><button id="jobs-reset" type="button">Reset filters</button></div><div class="jobs-sort-row"><span>Recently posted</span><select id="jobs-sort" aria-label="Sort jobs"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="budget-high">Highest budget</option><option value="budget-low">Lowest budget</option></select></div><div class="jobs-list" id="jobs-list" aria-live="polite"><div class="jobs-loading"><span></span>Finding opportunities…</div></div></section>
-<aside class="jobs-map-panel" aria-label="World map showing job locations"><div class="jobs-map-top"><div><b>Explore worldwide</b><small>Choose a marker to view its job</small></div><span>WORLD MAP</span></div><div id="jobs-world-map" role="application" aria-label="Interactive world map"></div><div class="jobs-map-legend"><span><i></i> Open opportunities</span><span id="jobs-map-total">0 locations</span></div></aside></div><p class="jobs-mobile-map-note">All open job posts are listed below in order. Map view is available on desktop.</p></div></section>
 <div class="home-page">
   <section class="hero-section" aria-labelledby="hero-title">
     <div class="hero-inner">
       <aside class="hero-side hero-side-left" aria-label="Quick actions" data-media-group="hero-side-cards">
-        <a class="quick-card quick-card-post" data-media-slot="hero-post-service" href="#post-task">
+        <a class="quick-card quick-card-post" data-media-slot="hero-post-service" href="#post_request">
           <span class="quick-icon">＋</span><span class="quick-label">START WITH DLA</span>
-          <strong>Post Your Service</strong><small>Share what you need and let the right people find you.</small><span class="quick-arrow">↗</span>
+          <strong>Post a Request</strong><small>Tell us what help you need and let the right provider find you.</small><span class="quick-arrow">↗</span>
           <span class="quick-card-foot">FREE TO POST <span>→</span></span>
         </a>
         <a class="quick-card quick-card-book" data-media-slot="hero-book-service" href="#services">
