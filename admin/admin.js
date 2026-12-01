@@ -62,7 +62,7 @@ const statusLabel=s=>({pending_review:"Pending review",active:"Approved",rejecte
 const statusClass=s=>s==="active"?"approved":s==="pending_review"?"pending":s==="rejected"?"rejected":"neutral";
 async function loadServices(){
  try{
-  const q=serviceSearch.replace(/[%,()]/g," ").trim();
+  const q=serviceSearch.replace(/[%,()\'"]/g," ").trim();
   const countQuery=(status)=>{let query=db.from("dla_services").select("id",{count:"exact",head:true});if(status)query=query.eq("status",status);return query;};
   const [totalCount,pendingCount,approvedCount,rejectedCount]=await Promise.all([
    countQuery(null),countQuery("pending_review"),countQuery("active"),countQuery("rejected")
