@@ -438,3 +438,11 @@ body{background:#F2F9FC;color:#243746}.hero-section{background:radial-gradient(e
 @media(max-width:1050px){.account-discovery-card .account-favorite-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.account-discovery-card{padding:18px 15px;border-radius:18px;margin-bottom:23px}.account-discovery-card .account-search-slot{margin-bottom:20px}.account-discovery-card .hero-search.account-search-mode .search-controls{grid-template-columns:1fr}.account-discovery-card .hero-search.account-search-mode .search-heading strong{font-size:18px}.account-discovery-card .hero-search.account-search-mode .hero-search-submit{min-height:48px}.account-discovery-card .account-favorite-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.account-discovery-card .account-favorite-card{min-height:108px;padding:12px 10px}}
 @media(prefers-reduced-motion:reduce){.account-discovery-card .account-favorite-card{transition:none}}
+
+
+/* Keep dashboard content geometrically stable while the navigation overlay opens. */
+.account-discovery-card .account-favorite-card,
+.account-discovery-card .account-favorite-card:hover,
+.account-post-card,
+.account-post-card:hover{transform:none!important}
+.account-discovery-card .account-favorite-card{transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease!important}
