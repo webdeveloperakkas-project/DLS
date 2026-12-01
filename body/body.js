@@ -92,7 +92,7 @@
     }
     imageInput.addEventListener("change",renderServiceImagePreview);
     function renderExistingServiceImages(){imagePreview.innerHTML=existingServiceImages.length?existingServiceImages.map((url,index)=>'<figure><img src="'+accountSafe(url)+'" alt="Uploaded service photo '+(index+1)+'"><figcaption>Uploaded photo</figcaption></figure>').join(""):"<span>No photos selected yet.</span>";}
-    function resetServiceForm(){editingServiceId=null;existingServiceImages=[];serviceForm.reset();serviceForm.dataset.initialized="true";serviceStatus.textContent="";servicePage.querySelector("#dla-service-title").textContent="Offer a Service";serviceForm.querySelector('[type="submit"]').innerHTML='Publish Service <span>→</span>';imagePreview.innerHTML="<span>No photos selected yet.</span>";showServiceStep(1);updateCountryFields();}
+    function resetServiceForm(){editingServiceId=null;existingServiceImages=[];serviceForm.reset();serviceForm.dataset.initialized="true";serviceStatus.textContent="";servicePage.querySelector("#dla-service-title").textContent="Post a Service";serviceForm.querySelector('[type="submit"]').innerHTML='Publish Service <span>→</span>';imagePreview.innerHTML="<span>No photos selected yet.</span>";showServiceStep(1);updateCountryFields();}
     function openServicePreview(){
       const fd=new FormData(serviceForm),value=name=>String(fd.get(name)||"").trim(),price=Number(value("price")||0),currency=value("currency")||"USD";
       const photoUrls=[...existingServiceImages,...[...imageInput.files].map(file=>URL.createObjectURL(file))];
