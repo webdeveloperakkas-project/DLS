@@ -154,3 +154,16 @@ create table if not exists public.dla_service_private_locations (
 alter table public.dla_service_private_locations enable row level security;
 drop policy if exists "Providers manage own private service locations" on public.dla_service_private_locations;
 create policy "Providers manage own private service locations" on public.dla_service_private_locations for all to authenticated using(auth.uid()=provider_id) with check(auth.uid()=provider_id);
+
+-- Provider portfolio images for service listings.
+alter table public.dla_services add column if not exists service_images text[] not null default '{}';
+drop policy if exists "Providers upload own service photos" on storage.objects;
+create policy "Providers upload own service photos" on storage.objects for insert to authenticated
+with check(bucket_id='dla-media' and (storage.foldername(name))[1]=auth.uid()::text and (storage.foldername(name))[2]='services');
+drop policy if exists "Providers update own service photos" on storage.objects;
+create policy "Providers update own service photos" on storage.objects for update to authenticated
+using(bucket_id='dla-media' and (storage.foldername(name))[1]=auth.uid()::text and (storage.foldername(name))[2]='services')
+with check(bucket_id='dla-media' and (storage.foldername(name))[1]=auth.uid()::text and (storage.foldername(name))[2]='services');
+drop policy if exists "Providers delete own service photos" on storage.objects;
+create policy "Providers delete own service photos" on storage.objects for delete to authenticated
+using(bucket_id='dla-media' and (storage.foldername(name))[1]=auth.uid()::text and (storage.foldername(name))[2]='services');
