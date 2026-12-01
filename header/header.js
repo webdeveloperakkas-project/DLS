@@ -35,7 +35,7 @@
             return true;
           });
           grid.innerHTML = uniqueCategories.map(c => `<a class="mega-item" href="${safe(c.href || "#services")}"><span class="mini-icon">${safe(c.icon || "◈")}</span><span><b>${safe(c.name)}</b><small>${safe(c.description || "")}</small></span></a>`).join("");
-          mobileList.innerHTML = uniqueCategories.map(c => `<a href="${safe(c.href || "#services")}">${safe(c.name)}</a>`).join("");
+          if (mobileList) mobileList.innerHTML = uniqueCategories.map(c => `<a href="${safe(c.href || "#services")}">${safe(c.name)}</a>`).join("");
         }
         if (languages?.length) {
           if (mobileLanguage) {
