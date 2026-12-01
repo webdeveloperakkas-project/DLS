@@ -99,8 +99,8 @@ function renderServices(totalMatching=serviceRows.length){
  $("#service-table-body").innerHTML=filtered.length?filtered.map(x=>{const p=serviceProfiles[x.provider_id]||{},name=p.full_name||[p.first_name,p.last_name].filter(Boolean).join(" ")||"Name not provided";return '<tr><td><b>'+esc(x.title)+'</b><small>'+esc(x.category||"Uncategorised")+'</small></td><td><b>'+esc(name)+'</b><small class="mono">'+esc(x.provider_id||"No account ID")+'</small></td><td><span class="mono">'+esc(x.id)+'</span><button class="copy-id" data-copy="'+esc(x.id)+'" title="Copy service ID">Copy</button></td><td>'+esc(dateText(x.created_at))+'</td><td><span class="service-status '+statusClass(x.status)+'">'+esc(statusLabel(x.status))+'</span></td><td><button class="small-btn" data-service-edit="'+esc(x.id)+'">Review / Edit</button></td></tr>';}).join(""):'<tr><td colspan="6" class="empty">No services match this filter.</td></tr>';
  $("#service-page-label").textContent="Page "+(servicePage+1)+" · "+totalMatching+" matching services";
  $("#service-prev").disabled=servicePage===0;$("#service-next").disabled=(servicePage+1)*SERVICE_PAGE_SIZE>=totalMatching;
- $("[data-service-edit]").forEach(b=>b.onclick=()=>openServiceDetail(b.dataset.serviceEdit));
- $("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);say("Service ID copied.");}catch{say("Clipboard access is unavailable.",true);}});
+ $$("[data-service-edit]").forEach(b=>b.onclick=()=>openServiceDetail(b.dataset.serviceEdit));
+ $$("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);say("Service ID copied.");}catch{say("Clipboard access is unavailable.",true);}});
 }
 async function openServiceDetail(id){
  const row=serviceRows.find(x=>x.id===id);if(!row)return;
