@@ -64,7 +64,7 @@
     updateProfile(window.DLA_CURRENT_USER);
     mount.querySelectorAll("[data-dla-find-services]").forEach(link=>link.addEventListener("click",event=>{
       event.preventDefault();
-      location.hash=window.DLA_CURRENT_USER?"account-home":"services";
+      location.hash=window.DLA_CURRENT_USER?"account-home":"service-search";
     }));
     window.addEventListener("dla:language-change",event=>{
       const code=event.detail?.code;
