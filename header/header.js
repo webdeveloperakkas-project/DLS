@@ -10,7 +10,7 @@
     ];
     if (mobileLanguage) {
       mobileLanguage.value = localStorage.getItem("dla-language") || "en";
-      mobileLanguage.addEventListener("change", () => localStorage.setItem("dla-language", mobileLanguage.value));
+      mobileLanguage.addEventListener("change", () => {localStorage.setItem("dla-language", mobileLanguage.value);window.dispatchEvent(new CustomEvent("dla:language-change",{detail:{code:mobileLanguage.value}}));});
     }
     const config = window.DLA_SUPABASE_CONFIG || {};
     let cmsClient = null;
@@ -50,6 +50,7 @@
             localStorage.setItem("dla-language", next.code);
             button.querySelector(".lang-current").textContent = next.code.toUpperCase();
             button.querySelector(".lang-other").textContent = next.native_name || next.name;
+            window.dispatchEvent(new CustomEvent("dla:language-change",{detail:{code:next.code}}));
           });
         }
       } catch (error) { console.warn("DLA CMS navigation data unavailable:", error); }
@@ -61,6 +62,18 @@
     const profileTrigger=mount.querySelector(".profile-menu-trigger");
     function updateProfile(user){const signed=!!user;profileMenu.hidden=!signed;if(!signed)return;const avatar=user.user_metadata?.avatar_url||user.user_metadata?.picture||"";const img=profileMenu.querySelector(".profile-avatar"),fallback=profileMenu.querySelector(".profile-avatar-fallback");img.hidden=!avatar;img.src=avatar;fallback.hidden=!!avatar;profileMenu.querySelector(".profile-user-name").textContent=user.user_metadata?.full_name||user.email?.split("@")[0]||"My Account";profileMenu.querySelector(".profile-user-email").textContent=user.email||"";}
     updateProfile(window.DLA_CURRENT_USER);
+    mount.querySelectorAll("[data-dla-find-services]").forEach(link=>link.addEventListener("click",event=>{
+      event.preventDefault();
+      location.hash=window.DLA_CURRENT_USER?"account-home":"services";
+    }));
+    window.addEventListener("dla:language-change",event=>{
+      const code=event.detail?.code;
+      if(!code)return;
+      if(mobileLanguage)mobileLanguage.value=code;
+      const option=languageOptions.find(item=>item[0]===code);
+      const button=mount.querySelector(".language-switch");
+      if(button&&option){button.querySelector(".lang-current").textContent=code.toUpperCase();button.querySelector(".lang-other").textContent=option[1].replace(/^\\S+\\s/,"");}
+    });
     window.addEventListener("dla:auth-state",event=>updateProfile(event.detail?.user||null));
     window.addEventListener("dla:auth-state",event=>{const signed=!!event.detail?.user;mount.querySelector(".site-header")?.classList.toggle("is-authenticated",signed);mount.querySelector(".account-header-tools")?.toggleAttribute("hidden",!signed);mount.querySelector(".account-mobile-links")?.toggleAttribute("hidden",!signed);});
     profileTrigger?.addEventListener("click",()=>{const dropdown=profileMenu?.querySelector(".profile-dropdown");if(!dropdown)return;dropdown.hidden=!dropdown.hidden;profileTrigger.setAttribute("aria-expanded",String(!dropdown.hidden));});
