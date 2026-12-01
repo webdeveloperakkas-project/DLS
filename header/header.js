@@ -1,3 +1,4 @@
+
 (() => {
   const mount = document.getElementById("site-header");
   if (!mount) return;
