@@ -1,7 +1,7 @@
 (() => {
   const mount = document.getElementById("site-header");
   if (!mount) return;
-  fetch("header/header.html").then(r => { if (!r.ok) throw new Error("Header could not be loaded"); return r.text(); }).then(async html => {
+  fetch("header/header.html?v=2").then(r => { if (!r.ok) throw new Error("Header could not be loaded"); return r.text(); }).then(async html => {
     mount.innerHTML = html;
     const trigger = mount.querySelector(".category-trigger");
     const mobileLanguage = mount.querySelector(".mobile-language-select");
