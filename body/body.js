@@ -34,6 +34,7 @@
     const homePage = mount.querySelector(".home-page");
     const accountHome=mount.querySelector("#account-home");
     const profilePage=mount.querySelector("#my-profile");
+    const settingsPage=mount.querySelector("#account-settings");
     let accountPosts=[],accountVisible=10,accountUser=null,selectedFavoriteCategory="";
     const accountClient=cmsConfig.url&&cmsConfig.anonKey&&window.supabase?window.dlaGetClient():null;
     const form = mount.querySelector("#service-search");
@@ -92,7 +93,7 @@
       const metadataName=user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split("@")[0]||"there";
       heading.textContent=greeting+", "+metadataName+"!";
     }
-    function setAccountState(user){accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";const profileRoute=route==="my-profile"&&signed;accountHome.hidden=!signed||authRoute||profileRoute;profilePage.hidden=!signed||!profileRoute;homePage.hidden=authRoute||signed||route==="find-jobs"||profileRoute;jobsPage.hidden=authRoute||route!=="find-jobs";moveSearchForAccount(signed);if(signed){updateAccountWelcome(user);if(!accountPosts.length)loadAccountPosts();if(profileRoute)fillPersonalProfile(user);}}
+    function setAccountState(user){accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";const profileRoute=route==="my-profile"&&signed;const settingsRoute=route==="account-settings"&&signed;accountHome.hidden=!signed||authRoute||profileRoute||settingsRoute;profilePage.hidden=!signed||!profileRoute;settingsPage.hidden=!signed||!settingsRoute;homePage.hidden=authRoute||signed||route==="find-jobs"||profileRoute||settingsRoute;jobsPage.hidden=authRoute||route!=="find-jobs";moveSearchForAccount(signed);if(signed){updateAccountWelcome(user);if(!accountPosts.length)loadAccountPosts();if(profileRoute)fillPersonalProfile(user);if(settingsRoute)fillSettings(user);}}
 
     function fillPersonalProfile(user){
       if(!user||!profilePage)return;
@@ -192,13 +193,44 @@
       submitVerification(form,"address","dla-address-status","Submit Address Verification →",address,[{file:fd.get("address_document"),folder:"address-proof"}]);
     });
     window.addEventListener("beforeunload",stopSelfieCamera);
+    function fillSettings(user){
+      const email= settingsPage.querySelector("#dla-settings-email");
+      if(email)email.value=user?.email||"";
+      settingsPage.querySelectorAll("[data-notification-pref]").forEach(input=>{
+        const key="dla-notification-"+input.dataset.notificationPref;
+        const saved=localStorage.getItem(key);
+        input.checked=saved===null?input.dataset.notificationPref!=="announcements":saved==="true";
+      });
+      const language=settingsPage.querySelector("#dla-settings-language");
+      if(language)language.value=localStorage.getItem("dla-language")||"en";
+    }
+    settingsPage.querySelectorAll("[data-notification-pref]").forEach(input=>input.addEventListener("change",()=>{
+      localStorage.setItem("dla-notification-"+input.dataset.notificationPref,String(input.checked));
+      settingsPage.querySelector("#dla-notification-status").textContent="Notification preference saved on this device.";
+    }));
+    settingsPage.querySelector("#dla-password-form").addEventListener("submit",async event=>{
+      event.preventDefault();
+      const form=event.currentTarget,fd=new FormData(form),password=String(fd.get("new_password")||""),confirm=String(fd.get("confirm_password")||""),button=form.querySelector('[type="submit"]');
+      const status=settingsPage.querySelector("#dla-password-status");
+      if(password.length<8){status.textContent="Use a password with at least 8 characters.";return;}
+      if(password!==confirm){status.textContent="The passwords do not match.";return;}
+      if(!accountClient){status.textContent="Account service is unavailable. Please try again later.";return;}
+      button.disabled=true;button.textContent="Updating…";status.textContent="";
+      try{const {error}=await accountClient.auth.updateUser({password});if(error)throw error;form.reset();status.textContent="Your password has been updated.";}
+      catch(error){status.textContent=error.message||"Could not update your password.";}
+      finally{button.disabled=false;button.innerHTML="Update Password <span>→</span>";}
+    });
+    settingsPage.querySelector("#dla-settings-language").addEventListener("change",event=>{
+      const code=event.currentTarget.value;localStorage.setItem("dla-language",code);
+      window.dispatchEvent(new CustomEvent("dla:language-change",{detail:{code}}));
+    });
 
     window.addEventListener("dla:auth-state",e=>setAccountState(e.detail?.user||null));
     if(window.DLA_CURRENT_USER)setAccountState(window.DLA_CURRENT_USER);
 
     let jobsInitialized=false,jobsMap=null,allJobs=[],jobMarkers=new Map();
     const safeText=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    const showRoute=()=>{const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const isAuth=route==="login"||route==="signup";const isJobs=route==="find-jobs";const isProfile=route==="my-profile"&&!!accountUser;jobsPage.hidden=isAuth||!isJobs;homePage.hidden=isAuth||!!accountUser||isJobs||isProfile;accountHome.hidden=isAuth||!accountUser||isJobs||isProfile;profilePage.hidden=!isProfile;if(isProfile)fillPersonalProfile(accountUser);if(isJobs&&!jobsInitialized){jobsInitialized=true;initJobs();}if(isJobs&&jobsMap)setTimeout(()=>jobsMap.invalidateSize(),120);};
+    const showRoute=()=>{const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const isAuth=route==="login"||route==="signup";const isJobs=route==="find-jobs";const isProfile=route==="my-profile"&&!!accountUser;const isSettings=route==="account-settings"&&!!accountUser;jobsPage.hidden=isAuth||!isJobs;homePage.hidden=isAuth||!!accountUser||isJobs||isProfile||isSettings;accountHome.hidden=isAuth||!accountUser||isJobs||isProfile||isSettings;profilePage.hidden=!isProfile;settingsPage.hidden=!isSettings;if(isProfile)fillPersonalProfile(accountUser);if(isSettings)fillSettings(accountUser);if(isJobs&&!jobsInitialized){jobsInitialized=true;initJobs();}if(isJobs&&jobsMap)setTimeout(()=>jobsMap.invalidateSize(),120);};
     window.addEventListener("hashchange",showRoute);showRoute();
     async function initJobs(){
       const list=mount.querySelector("#jobs-list"),count=mount.querySelector("#jobs-result-count"),mapCount=mount.querySelector("#jobs-map-total");
