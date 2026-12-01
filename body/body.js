@@ -60,7 +60,7 @@
       const panel=servicePanels.find(item=>Number(item.dataset.servicePanel)===step);
       const fields=[...panel.querySelectorAll("input,select,textarea")].filter(field=>field.required&&!field.disabled);
       const invalid=fields.find(field=>!field.checkValidity());
-      if(invalid){invalid.reportValidity();invalid.focus();return false;}
+      if(invalid){showServiceStep(step);invalid.reportValidity();invalid.focus();return false;}
       return true;
     }
     serviceStepButtons.forEach(button=>button.addEventListener("click",()=>{const target=Number(button.dataset.serviceStep);if(target<=serviceStep){showServiceStep(target);return;}for(let step=serviceStep;step<target;step++){if(!validateServiceStep(step))return;}showServiceStep(target);}));
@@ -69,7 +69,7 @@
     function setServiceVisibility(route,signed){const offer=route==="offer-service"&&signed,owned=route==="my-services"&&signed;servicePage.hidden=!offer;myServicesPage.hidden=!owned;if(offer&&accountUser&&!editingServiceId&&!serviceForm.dataset.initialized){resetServiceForm();serviceForm.dataset.initialized="true";}if(owned)loadMyServices();}
     const countryField=serviceForm.elements.country;
     const bangladeshFields=serviceForm.querySelector(".dla-bangladesh-address");
-    function updateCountryFields(){const isBD=/^bangladesh$/i.test(countryField.value.trim());bangladeshFields.hidden=!isBD;serviceForm.elements.thana_upazila.required=isBD;serviceForm.elements.post_office.required=false;}
+    function updateCountryFields(){const isBD=/^bangladesh$/i.test(countryField.value.trim());bangladeshFields.hidden=!isBD;serviceForm.elements.thana_upazila.required=isBD;serviceForm.elements.post_office.required=isBD;serviceForm.elements.district_county.required=isBD;serviceForm.elements.postal_code.required=isBD;serviceForm.elements.state_region.required=false;serviceForm.elements.thana_upazila.placeholder=isBD?"Thana / Upazila":"Thana / Upazila (Bangladesh only)";}
     countryField.addEventListener("input",updateCountryFields);countryField.addEventListener("change",updateCountryFields);
     function renderServiceImagePreview(){
       const files=[...imageInput.files].slice(0,5);
