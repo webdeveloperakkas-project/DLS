@@ -52,6 +52,7 @@ drop policy if exists "Providers manage own service GPS" on public.dla_service_g
 create policy "Providers manage own service GPS" on public.dla_service_geo_private
  for all to authenticated using(provider_id=auth.uid() or public.dla_is_admin())
  with check(provider_id=auth.uid() or public.dla_is_admin());
+revoke all on public.dla_service_geo_private from anon, public;
 grant select,insert,update,delete on public.dla_service_geo_private to authenticated;
 
 create or replace function public.dla_find_nearby_services(
