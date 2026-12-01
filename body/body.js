@@ -38,8 +38,8 @@
     const accountSafe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     function renderAccountPosts(){
       const grid=mount.querySelector("#account-post-grid");if(!grid)return;
-      const keyword=mount.querySelector("#account-keyword").value.trim().toLowerCase(),category=mount.querySelector("#account-category").value,type=mount.querySelector("#account-post-type").value,loc=mount.querySelector("#account-location").value.trim().toLowerCase();
-      const filtered=accountPosts.filter(p=>(!keyword||[p.title,p.description,p.category,p.location_name,p.country].join(" ").toLowerCase().includes(keyword))&&(!category||p.category===category)&&(!type||p.kind===type)&&(!loc||[p.location_name,p.country].join(" ").toLowerCase().includes(loc)));
+      const keyword=form.elements.service.value.trim().toLowerCase(),loc=form.elements.location.value.trim().toLowerCase();
+      const filtered=accountPosts.filter(p=>(!keyword||[p.title,p.description,p.category,p.location_name,p.country].join(" ").toLowerCase().includes(keyword))&&(!loc||[p.location_name,p.country].join(" ").toLowerCase().includes(loc)));
       const visible=filtered.slice(0,accountVisible);
       mount.querySelector("#account-feed-count").textContent="Showing "+visible.length+" of "+filtered.length+" matching posts";
       grid.innerHTML=visible.length?visible.map(p=>'<button class="account-post-card" type="button" data-account-post="'+accountSafe(p.id)+'" data-account-kind="'+p.kind+'"><div class="account-post-top"><span class="account-post-type '+(p.kind==="service"?"is-service":"is-job")+'">'+(p.kind==="service"?"Service Offered":"Job Request")+'</span><span class="account-post-date">'+accountSafe(p.dateLabel)+'</span></div><h3>'+accountSafe(p.title)+'</h3><p class="account-post-description">'+accountSafe((p.description||"").slice(0,150))+(String(p.description||"").length>150?"…":"")+'</p><div class="account-post-meta"><span>⌖ '+accountSafe([p.location_name,p.country].filter(Boolean).join(", ")||"Location not specified")+'</span>'+(p.priceLabel?'<b>'+accountSafe(p.priceLabel)+'</b>':"")+'</div><span class="account-post-link">View details <b>→</b></span></button>').join(""):'<div class="account-feed-empty"><strong>No matching posts found</strong><p>Try another keyword or filter to discover more on DLA.</p></div>';
@@ -62,15 +62,13 @@
       accountPosts=(jobs.data||[]).map(p=>({...p,kind:"job",dateLabel:p.created_at?new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric"}).format(new Date(p.created_at)):"Recently posted",priceLabel:p.budget?new Intl.NumberFormat(undefined,{style:"currency",currency:p.currency||"USD",maximumFractionDigits:0}).format(Number(p.budget)):""})).concat((services.data||[]).map(p=>({...p,kind:"service",dateLabel:p.created_at?new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric"}).format(new Date(p.created_at)):"Recently posted",priceLabel:p.price?new Intl.NumberFormat(undefined,{style:"currency",currency:p.currency||"USD",maximumFractionDigits:0}).format(Number(p.price)):""}))).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
       if(jobs.error)console.warn("DLA job posts unavailable:",jobs.error.message);
       if(services.error)console.warn("DLA service posts unavailable. Apply the updated schema to enable service cards:",services.error.message);
-      const categories=[...new Set(accountPosts.map(p=>p.category).filter(Boolean))].sort();
-      const select=mount.querySelector("#account-category");select.innerHTML='<option value="">All categories</option>'+categories.map(c=>'<option value="'+accountSafe(c)+'">'+accountSafe(c)+'</option>').join("");
       renderAccountPosts();
     }
-    mount.querySelector("#account-search-form").addEventListener("submit",e=>{e.preventDefault();accountVisible=10;renderAccountPosts();});
-    ["account-category","account-post-type"].forEach(id=>mount.querySelector("#"+id).addEventListener("change",()=>{accountVisible=10;renderAccountPosts();}));
-    ["account-keyword","account-location"].forEach(id=>mount.querySelector("#"+id).addEventListener("input",()=>{accountVisible=10;renderAccountPosts();}));
+    form.addEventListener("submit",e=>{e.preventDefault();accountVisible=10;renderAccountPosts();});
+    form.elements.service.addEventListener("input",()=>{accountVisible=10;renderAccountPosts();});
+    form.elements.location.addEventListener("input",()=>{accountVisible=10;renderAccountPosts();});
     mount.querySelector("#account-load-more").addEventListener("click",()=>{accountVisible+=10;renderAccountPosts();});
-    function setAccountState(user){accountUser=user||null;const signed=!!user;accountHome.hidden=!signed;homePage.hidden=signed||location.hash.split("?")[0]==="#find-jobs";if(signed&&!accountPosts.length)loadAccountPosts();}
+    function setAccountState(user){accountUser=user||null;const signed=!!user;accountHome.hidden=!signed;homePage.hidden=signed||location.hash.split("?")[0]==="#find-jobs";moveSearchForAccount(signed);if(signed&&!accountPosts.length)loadAccountPosts();}
     window.addEventListener("dla:auth-state",e=>setAccountState(e.detail?.user||null));
     if(window.DLA_CURRENT_USER)setAccountState(window.DLA_CURRENT_USER);
 
@@ -106,6 +104,11 @@
     }
 
     const form = mount.querySelector("#service-search");
+    const originalSearchParent=form.parentElement;
+    const searchPlaceholder=document.createComment("DLA original hero search position");
+    originalSearchParent.insertBefore(searchPlaceholder,form);
+    const accountSearchSlot=mount.querySelector("#account-search-slot");
+    function moveSearchForAccount(signed){if(signed){accountSearchSlot.appendChild(form);form.classList.add("account-search-mode");}else{searchPlaceholder.parentNode?.insertBefore(form,searchPlaceholder.nextSibling);form.classList.remove("account-search-mode");}}
     const serviceInput = form.elements.service;
     const locationInput = form.elements.location;
     const feedback = form.querySelector(".location-feedback");

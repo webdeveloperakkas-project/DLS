@@ -354,3 +354,14 @@ body{background:#F2F9FC;color:#243746}.hero-section{background:radial-gradient(e
 .account-detail-close{position:absolute;right:14px;top:12px;border:0;background:#E7F5FA;border-radius:50%;width:30px;height:30px;font-size:20px;cursor:pointer}
 @media(max-width:950px){.account-search{grid-template-columns:1fr 1fr}.account-search-field:first-child{grid-column:1/-1}.account-location-field{grid-column:1/-1}.account-post-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.account-home{padding:24px 13px 42px}.account-welcome{align-items:flex-start}.account-welcome h1{font-size:28px}.account-profile-shortcut{font-size:10px}.account-search{grid-template-columns:1fr 1fr;padding:9px;gap:7px}.account-search-field:first-child,.account-location-field{grid-column:1/-1}.account-search-submit{min-height:44px}.account-feed-heading h2{font-size:19px}.account-post-grid{grid-template-columns:1fr}.account-post-card{padding:15px}.account-post-description{min-height:0}}
+
+/* Signed-in home reuses the exact original hero search form and palette. */
+.account-home{padding:24px 26px 56px;background:#F2F9FC}
+.account-search-slot{max-width:1240px;margin:0 auto 30px}
+.account-home .hero-search.account-search-mode{position:relative;left:auto;right:auto;bottom:auto;width:100%;max-width:none;margin:0;transform:none;border-radius:18px}
+.account-home .hero-search.account-search-mode .search-controls{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto}
+.account-home .hero-search.account-search-mode .hero-popular{margin-top:12px}
+.account-home .hero-search.account-search-mode .location-feedback{margin-bottom:0}
+.account-home .account-feed-heading{max-width:1240px;margin:0 auto 15px}
+.account-home .account-post-grid,.account-home .account-load-more,.account-home .account-detail-panel{max-width:1240px;margin-left:auto;margin-right:auto}
+@media(max-width:760px){.account-home{padding:18px 14px 40px}.account-home .hero-search.account-search-mode{padding:17px}.account-home .hero-search.account-search-mode .search-controls{grid-template-columns:1fr}.account-home .hero-search.account-search-mode .hero-popular{flex-wrap:wrap}}
