@@ -34,6 +34,71 @@
     <div class="account-detail-panel" id="account-detail-panel" hidden aria-live="polite"></div>
   </div>
 </section>
+
+<section class="dla-profile-page" id="my-profile" hidden aria-labelledby="dla-profile-title">
+  <div class="dla-profile-shell">
+    <div class="dla-profile-intro">
+      <a class="dla-profile-back" href="#account-home">← Back to dashboard</a>
+      <span class="account-eyebrow">YOUR DLA ACCOUNT</span>
+      <h1 id="dla-profile-title">Personal Profile</h1>
+      <p>Manage your personal information and complete your verification securely.</p>
+    </div>
+    <nav class="dla-profile-tabs" role="tablist" aria-label="Profile sections">
+      <button class="dla-profile-tab is-active" id="dla-tab-personal" type="button" role="tab" aria-selected="true" aria-controls="dla-panel-personal" data-profile-tab="personal"><span>01</span> Personal Details</button>
+      <button class="dla-profile-tab" id="dla-tab-id" type="button" role="tab" aria-selected="false" aria-controls="dla-panel-id" data-profile-tab="id"><span>02</span> ID Verification</button>
+      <button class="dla-profile-tab" id="dla-tab-address" type="button" role="tab" aria-selected="false" aria-controls="dla-panel-address" data-profile-tab="address"><span>03</span> Address Verification</button>
+    </nav>
+    <section class="dla-profile-panel is-active" id="dla-panel-personal" role="tabpanel" aria-labelledby="dla-tab-personal" data-profile-panel="personal">
+      <div class="dla-profile-panel-heading"><span class="dla-profile-panel-icon">♙</span><div><h2>Personal Details</h2><p>Keep your contact information up to date.</p></div></div>
+      <form id="dla-personal-form" class="dla-profile-form">
+        <label>First Name<input name="first_name" autocomplete="given-name" required maxlength="80" placeholder="Enter first name"></label>
+        <label>Last Name<input name="last_name" autocomplete="family-name" required maxlength="80" placeholder="Enter last name"></label>
+        <label>Mobile Number<input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+880 1XXXXXXXXX"></label>
+        <label>Email Address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com"></label>
+        <div class="dla-profile-form-footer"><p>Your email provider may ask you to confirm an email address change.</p><button class="dla-profile-primary" type="submit">Save Personal Details <span>→</span></button></div>
+        <p class="dla-profile-status" id="dla-personal-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="dla-profile-panel" id="dla-panel-id" role="tabpanel" aria-labelledby="dla-tab-id" data-profile-panel="id" hidden>
+      <div class="dla-profile-panel-heading"><span class="dla-profile-panel-icon">▤</span><div><h2>ID Verification</h2><p>Verify your identity with a valid government-issued document.</p></div></div>
+      <div class="dla-profile-guidance"><strong>Before you begin</strong><ul><li>Use a valid, original and clearly readable identity document.</li><li>Upload the front and back sides without cropping important details.</li><li>Allow camera access and take a live selfie in good lighting.</li><li>Your verification files are private and visible only to authorized review processes.</li></ul></div>
+      <form id="dla-id-form" class="dla-profile-form dla-verification-form">
+        <label>Document Type<select name="document_type" required><option value="">Select document type</option><option value="national_id">National ID Card</option><option value="passport">Passport</option><option value="driving_license">Driving Licence</option><option value="birth_certificate">Birth Certificate</option></select></label>
+        <label>Document Number<input name="document_number" required maxlength="80" autocomplete="off" placeholder="Enter document number"></label>
+        <div class="dla-upload-grid">
+          <label class="dla-upload-card"><span class="dla-upload-icon">↑</span><strong>Document Front</strong><small>JPG, PNG or PDF · Max 8 MB</small><input type="file" name="id_front" accept="image/jpeg,image/png,application/pdf" required><span class="dla-file-name">Choose front-side file</span></label>
+          <label class="dla-upload-card"><span class="dla-upload-icon">↑</span><strong>Document Back</strong><small>JPG, PNG or PDF · Max 8 MB</small><input type="file" name="id_back" accept="image/jpeg,image/png,application/pdf" required><span class="dla-file-name">Choose back-side file</span></label>
+        </div>
+        <div class="dla-live-camera">
+          <div class="dla-live-camera-heading"><div><strong>Live Selfie</strong><p>Position your face inside the frame, then capture a live photo.</p></div><span class="dla-live-indicator">LIVE CAMERA</span></div>
+          <div class="dla-camera-stage"><video id="dla-selfie-video" autoplay muted playsinline hidden></video><img id="dla-selfie-preview" alt="Captured selfie preview" hidden><div class="dla-camera-placeholder" id="dla-camera-placeholder"><span>◎</span><strong>Your camera preview will appear here</strong><small>Use the camera in a well-lit place.</small></div></div>
+          <div class="dla-camera-actions"><button type="button" class="dla-profile-secondary" id="dla-camera-start">Start Camera</button><button type="button" class="dla-profile-secondary" id="dla-camera-capture" disabled>Capture Selfie</button><button type="button" class="dla-profile-text-button" id="dla-camera-retake" hidden>Retake</button></div>
+          <p class="dla-camera-status" id="dla-camera-status" role="status" aria-live="polite">Camera access is requested only when you select Start Camera.</p>
+          <canvas id="dla-selfie-canvas" hidden></canvas>
+        </div>
+        <label class="dla-consent"><input type="checkbox" name="id_consent" required><span>I confirm that these documents and this selfie belong to me and are accurate.</span></label>
+        <button class="dla-profile-primary" type="submit">Submit ID Verification <span>→</span></button>
+        <p class="dla-profile-status" id="dla-id-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="dla-profile-panel" id="dla-panel-address" role="tabpanel" aria-labelledby="dla-tab-address" data-profile-panel="address" hidden>
+      <div class="dla-profile-panel-heading"><span class="dla-profile-panel-icon">⌖</span><div><h2>Address Verification</h2><p>Confirm the address where you live or receive services.</p></div></div>
+      <div class="dla-profile-guidance"><strong>Accepted supporting documents</strong><p>Recent utility bill, bank statement, official government letter, rental agreement or another document that clearly shows your name and address. Address verification is optional until you choose to submit it.</p></div>
+      <form id="dla-address-form" class="dla-profile-form dla-verification-form">
+        <label>Address Line 1<input name="address_line1" required maxlength="180" autocomplete="address-line1" placeholder="House, road and area"></label>
+        <label>Address Line 2 <span class="dla-optional">(Optional)</span><input name="address_line2" maxlength="180" autocomplete="address-line2" placeholder="Apartment, floor or landmark"></label>
+        <div class="dla-profile-two-col"><label>City / District<input name="city" required maxlength="100" autocomplete="address-level2" placeholder="City or district"></label><label>Postcode<input name="postcode" maxlength="20" autocomplete="postal-code" placeholder="Postcode"></label></div>
+        <label>Country<select name="country" required><option value="">Select country</option><option value="Bangladesh">Bangladesh</option><option value="India">India</option><option value="United States">United States</option><option value="United Kingdom">United Kingdom</option><option value="Other">Other</option></select></label>
+        <label>Proof of Address Type<select name="proof_type" required><option value="">Choose a document type</option><option value="utility_bill">Utility Bill</option><option value="bank_statement">Bank Statement</option><option value="government_letter">Government Letter</option><option value="rental_agreement">Rental Agreement</option><option value="other">Other official document</option></select></label>
+        <label class="dla-upload-card dla-address-upload"><span class="dla-upload-icon">↑</span><strong>Upload Proof of Address</strong><small>JPG, PNG or PDF · Max 8 MB</small><input type="file" name="address_document" accept="image/jpeg,image/png,application/pdf" required><span class="dla-file-name">Choose address document</span></label>
+        <label class="dla-consent"><input type="checkbox" name="address_consent" required><span>I confirm that this is my current address and the document is genuine.</span></label>
+        <button class="dla-profile-primary" type="submit">Submit Address Verification <span>→</span></button>
+        <p class="dla-profile-status" id="dla-address-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <p class="dla-profile-security-note"><span>◇</span> Your personal and verification information is handled separately from public DLA service posts.</p>
+  </div>
+</section>
 <section class="find-jobs-page" id="find-jobs" hidden aria-labelledby="find-jobs-title">
 <div class="jobs-shell"><div class="jobs-heading"><div><span class="jobs-eyebrow">GLOBAL OPPORTUNITIES</span><h1 id="find-jobs-title">Find jobs that fit <em>your life.</em></h1><p>Explore service requests posted by people around the world.</p></div><div class="jobs-live"><span></span> Live job board</div></div>
 <form class="jobs-filter-bar" id="jobs-filter-form"><label class="jobs-search-box"><span>⌕</span><input id="jobs-keyword" type="search" placeholder="Search jobs, skills or services" aria-label="Search jobs"></label>
