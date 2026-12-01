@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
     if (geoError || !privateGeo) return json({ error: "Road directions are unavailable for this service location." }, 404);
 
     // Coordinates are used only on the server and are never included in the response.
-    const routeResponse = await fetch("https://api.openrouteservice.org/v2/directions/driving-car/json", {
+    const routeResponse = await fetch("https://api.heigit.org/openrouteservice/v2/directions/driving-car/json", {
       method: "POST",
       headers: { Authorization: orsApiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
