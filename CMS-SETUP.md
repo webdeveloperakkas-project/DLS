@@ -15,3 +15,7 @@
 
 ## Important integration note
 The CMS database and secure admin UI are added, but the existing homepage header and hero renderer still need their public-side data binding pass before all CMS changes appear on the public site. Language records currently manage the selector options; complete translation dictionaries for every page section are a separate content task.
+
+
+## Personal profile verification setup
+Run `supabase/profile-verification.sql` in the Supabase SQL Editor after the main schema. This creates a private `dla-private-verification` Storage bucket and owner-only row-level security for ID and address verification submissions. Do not make this bucket public and never place identity documents in the public `dla-media` bucket. Browser camera capture requires HTTPS and explicit user permission. Verification review/approval is an admin workflow and is not automatic.
