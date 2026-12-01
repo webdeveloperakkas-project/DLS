@@ -258,3 +258,42 @@ body{background:#F2F9FC;color:#243746}.brand-mark,.language-globe,.eyebrow,.mobi
  .site-header.is-authenticated .account-mobile-links a{display:block;padding:11px 12px;border-radius:9px}
  .site-header.is-authenticated .account-mobile-links .profile-logout{display:block;margin-top:8px;padding:12px;border:0;border-radius:9px;background:#FFF0EE;color:#B23B31;text-align:left;font-weight:750}
 }
+
+
+/* Final authenticated desktop header and drawer layout */
+@media(min-width:861px){
+ .site-header.is-authenticated .header-inner{display:flex!important;justify-content:flex-start!important;gap:clamp(16px,2vw,28px)!important}
+ .site-header.is-authenticated .desktop-menu-toggle{order:0!important}
+ .site-header.is-authenticated .brand{order:1!important}
+ .site-header.is-authenticated .desktop-nav{display:flex!important;order:2!important;flex:1 1 auto!important;height:82px;gap:clamp(18px,2.2vw,32px)!important;min-width:0}
+ .site-header.is-authenticated .desktop-nav>.find-services-nav,
+ .site-header.is-authenticated .desktop-nav>.nav-category-wrap{display:flex!important}
+ .site-header.is-authenticated .desktop-nav>.find-jobs-nav,
+ .site-header.is-authenticated .desktop-nav>a:not(.find-services-nav){display:none!important}
+ .site-header.is-authenticated .desktop-nav .nav-link{font-size:13px!important;color:#243746!important;font-weight:700!important}
+ .site-header.is-authenticated .desktop-nav .nav-link:hover{color:#0877A5!important}
+ .site-header.is-authenticated .header-actions{order:3!important;flex:0 0 auto;margin-left:auto!important}
+ .site-header.is-authenticated .account-header-tools{order:4!important;flex:0 0 auto;margin-left:4px!important}
+ .site-header.is-authenticated .mobile-panel{position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:0!important;width:min(360px,88vw)!important;height:100dvh!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;gap:0!important;padding:25px 22px!important;overflow-y:auto!important;background:#fff!important;border:1px solid #DCEEF5!important;border-left:0!important;border-radius:0 20px 20px 0!important;box-shadow:16px 0 48px rgba(20,63,83,.18)!important;transform:translate3d(-102%,0,0)!important;visibility:hidden!important;pointer-events:none!important;transition:transform .34s cubic-bezier(.2,.75,.25,1),visibility .34s ease!important;z-index:100!important}
+ .site-header.is-authenticated .mobile-panel.is-open{transform:translate3d(0,0,0)!important;visibility:visible!important;pointer-events:auto!important}
+ .site-header.is-authenticated .mobile-panel-backdrop{position:fixed!important;inset:0!important;display:block!important;background:rgba(22,48,62,.34)!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;z-index:99!important}
+ .site-header.is-authenticated .mobile-panel-backdrop.is-open{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+ .site-header.is-authenticated .mobile-panel-top{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:2px 0 18px!important;margin-bottom:8px!important;border-bottom:1px solid #E7F1F5!important;color:#0877A5!important;font-size:12px!important;font-weight:800!important;letter-spacing:1.2px!important}
+ .site-header.is-authenticated .mobile-panel>a,
+ .site-header.is-authenticated .mobile-panel>.mobile-category-trigger{display:flex!important;align-items:center!important;width:100%!important;min-height:48px!important;padding:13px 14px!important;margin:3px 0!important;border:1px solid transparent!important;border-radius:11px!important;background:#fff!important;color:#243746!important;text-align:left!important;font-size:14px!important;font-weight:700!important;line-height:1.4!important}
+ .site-header.is-authenticated .mobile-panel>a:hover,
+ .site-header.is-authenticated .mobile-panel>.mobile-category-trigger:hover{background:#EAF6FB!important;border-color:#D6EDF5!important;color:#0877A5!important}
+ .site-header.is-authenticated .mobile-panel>.mobile-category-list{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;padding:8px 4px 14px!important}
+ .site-header.is-authenticated .mobile-panel>.mobile-category-list[hidden]{display:none!important}
+ .site-header.is-authenticated .mobile-panel>.mobile-category-list a{display:flex!important;align-items:center!important;min-height:54px!important;padding:10px!important;border:1px solid #DCEEF5!important;border-radius:10px!important;background:#F5FAFC!important;color:#0877A5!important;font-size:11px!important;font-weight:700!important;line-height:1.35!important}
+ .site-header.is-authenticated .mobile-panel>.mobile-category-list a:hover{background:#E7F5FA!important;border-color:#B9DFED!important}
+ .site-header.is-authenticated .mobile-panel .account-mobile-links{display:flex!important;flex-direction:column!important;gap:4px!important;margin-top:12px!important;padding:14px 0 4px!important;border-top:1px solid #DCEEF5!important}
+ .site-header.is-authenticated .mobile-panel .account-mobile-links a{display:flex!important;align-items:center!important;min-height:44px!important;padding:11px 13px!important;border-radius:10px!important;color:#243746!important;font-size:13px!important;font-weight:650!important}
+ .site-header.is-authenticated .mobile-panel .account-mobile-links a:hover{background:#EAF6FB!important;color:#0877A5!important}
+ .site-header.is-authenticated .mobile-panel .account-mobile-links .profile-logout{display:block!important;margin-top:10px!important;padding:13px!important;border:0!important;border-radius:10px!important;background:#FFF0EE!important;color:#B23B31!important;text-align:left!important;font-size:13px!important;font-weight:750!important}
+ .site-header.is-authenticated .mobile-panel .mobile-language{display:block!important;margin-top:14px!important;background:#F2F9FC!important;color:#0877A5!important}
+}
+@media(max-width:860px){
+ .site-header.is-authenticated .desktop-nav{display:none!important}
+ .site-header.is-authenticated .find-services-nav{display:none!important}
+}

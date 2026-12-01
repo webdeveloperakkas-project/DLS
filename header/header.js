@@ -84,7 +84,7 @@
         mobilePanel.removeAttribute("inert");
         mobilePanel.setAttribute("aria-hidden","false");
       } else {
-        if (mobilePanel.contains(document.activeElement)) mobileToggle.focus();
+        if (mobilePanel.contains(document.activeElement)) { if (window.matchMedia("(min-width: 861px)").matches && desktopToggle) desktopToggle.focus(); else mobileToggle.focus(); }
         mobilePanel.inert = true;
         mobilePanel.setAttribute("inert","");
         mobilePanel.setAttribute("aria-hidden","true");
