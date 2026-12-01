@@ -196,8 +196,8 @@
     function renderAccountPosts(){
       const grid=mount.querySelector("#account-post-grid");if(!grid)return;
       const keyword=form.elements.service.value.trim().toLowerCase(),loc=form.elements.location.value.trim().toLowerCase();
-      const filtered=accountPosts.filter(p=>(!selectedFavoriteCategory||p.kind==="service"||String(p.category||"").trim().toLowerCase()===selectedFavoriteCategory.toLowerCase())&&(!keyword||[p.title,p.description,p.category,p.location_name,p.country].join(" ").toLowerCase().includes(keyword))&&(!loc||[p.location_name,p.country].join(" ").toLowerCase().includes(loc)));
-      filtered.sort((a,b)=>{if(a.kind!==b.kind)return a.kind==="service"?-1:1;if(a.kind==="service"&&currentSearchCoords){const da=Number(a.distance_km),db=Number(b.distance_km);return (Number.isFinite(da)?da:Infinity)-(Number.isFinite(db)?db:Infinity);}return new Date(b.created_at)-new Date(a.created_at);});
+      const filtered=accountPosts.filter(p=>(!selectedFavoriteCategory||(p.kind==="service"&&String(p.category||"").trim().toLowerCase()===selectedFavoriteCategory.toLowerCase()))&&(!keyword||[p.title,p.description,p.category,p.location_name,p.country].join(" ").toLowerCase().includes(keyword))&&(!loc||[p.location_name,p.country].join(" ").toLowerCase().includes(loc)));
+      filtered.sort((a,b)=>{if(a.kind!==b.kind)return a.kind==="service"?-1:1;if(a.kind==="service"&&currentSearchCoords){const da=a.distance_km==null?Infinity:Number(a.distance_km),db=b.distance_km==null?Infinity:Number(b.distance_km);return da-db;}return new Date(b.created_at)-new Date(a.created_at);});
       const visible=filtered.slice(0,accountVisible);
       mount.querySelector("#account-feed-count").textContent="Showing "+visible.length+" of "+filtered.length+" matching posts"+(selectedFavoriteCategory?" in "+selectedFavoriteCategory:"");
       grid.innerHTML=visible.length?visible.map(p=>'<button class="account-post-card" type="button" data-account-post="'+accountSafe(p.id)+'" data-account-kind="'+p.kind+'"><div class="account-post-top"><span class="account-post-type '+(p.kind==="service"?"is-service":"is-job")+'">'+(p.kind==="service"?"Service Offered":"Job Request")+'</span><span class="account-post-date">'+accountSafe(p.dateLabel)+'</span></div><h3>'+accountSafe(p.title)+'</h3><p class="account-post-description">'+accountSafe((p.description||"").slice(0,150))+(String(p.description||"").length>150?"…":"")+'</p><div class="account-post-meta"><span>⌖ '+accountSafe([p.location_name,p.country].filter(Boolean).join(", ")||"Location not specified")+(p.kind==="service"&&p.distance_km!==null&&p.distance_km!==undefined?' · '+Number(p.distance_km).toFixed(1)+' km away':'')+'</span>'+(p.priceLabel?'<b>'+accountSafe(p.priceLabel)+'</b>':"")+'</div><span class="account-post-link">View details <b>→</b></span></button>').join(""):'<div class="account-feed-empty"><strong>No matching posts found</strong><p>Try another keyword or filter to discover more on DLA.</p></div>';
@@ -419,6 +419,7 @@
       if (locked) {
         locationInput.removeAttribute("readonly");
         locationInput.value = "";
+        currentSearchCoords=null;
         locationInput.placeholder = "Type city, area or country";
         changeLocation.textContent = "Save";
         locationInput.focus();
@@ -475,10 +476,6 @@
       }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
     });
 
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-      accountVisible=10;
-      loadAccountPosts();
-    });
+
   }).catch(err => { mount.innerHTML = '<div class="load-error">We could not load this page. Please refresh and try again.</div>'; console.error(err); });
 })();
