@@ -64,3 +64,14 @@ create policy "Users can delete own private verification files"
 
 -- No public-read policy is created for this bucket. Verification documents
 -- and selfie images must never be stored in the public dla-media bucket.
+
+drop policy if exists "Admins can review verification submissions" on public.dla_verification_submissions;
+create policy "Admins can review verification submissions"
+  on public.dla_verification_submissions for select to authenticated
+  using (public.dla_is_admin());
+
+drop policy if exists "Admins can update verification decisions" on public.dla_verification_submissions;
+create policy "Admins can update verification decisions"
+  on public.dla_verification_submissions for update to authenticated
+  using (public.dla_is_admin())
+  with check (public.dla_is_admin());
