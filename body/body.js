@@ -195,11 +195,69 @@
       grid.querySelectorAll("[data-favorite-category]").forEach(card=>card.addEventListener("click",()=>{selectedFavoriteCategory=selectedFavoriteCategory===card.dataset.favoriteCategory?"":card.dataset.favoriteCategory;grid.querySelectorAll("[data-favorite-category]").forEach(x=>{const active=x.dataset.favoriteCategory===selectedFavoriteCategory;x.classList.toggle("is-selected",active);x.setAttribute("aria-pressed",String(active));});accountVisible=10;loadAccountPosts();}));
     }
     const form = mount.querySelector("#service-search");
-    const originalSearchParent=form.parentElement;
-    const searchPlaceholder=document.createComment("DLA original hero search position");
-    originalSearchParent.insertBefore(searchPlaceholder,form);
     const accountSearchSlot=mount.querySelector("#account-search-slot");
-    function moveSearchForAccount(signed){if(signed){if(form.parentElement!==accountSearchSlot)accountSearchSlot.appendChild(form);form.classList.add("account-search-mode");}else{if(searchPlaceholder.parentNode&&form.parentElement!==originalSearchParent)searchPlaceholder.parentNode.insertBefore(form,searchPlaceholder.nextSibling);form.classList.remove("account-search-mode");}}
+    let dashboardSearchForm=null;
+    function syncDashboardSearch(){
+      if(!dashboardSearchForm)return;
+      dashboardSearchForm.elements.service.value=form.elements.service.value;
+      dashboardSearchForm.elements.location.value=form.elements.location.value;
+      dashboardSearchForm.elements.location.readOnly=form.elements.location.readOnly;
+      const feedback=form.querySelector(".location-feedback"),copyFeedback=dashboardSearchForm.querySelector(".location-feedback");
+      if(feedback&&copyFeedback)copyFeedback.textContent=feedback.textContent;
+      const sourcePin=form.querySelector(".location-detect"),copyPin=dashboardSearchForm.querySelector(".location-detect");
+      if(sourcePin&&copyPin){copyPin.classList.toggle("is-live",sourcePin.classList.contains("is-live"));copyPin.setAttribute("aria-pressed",sourcePin.getAttribute("aria-pressed")||"false");}
+      const sourceChange=form.querySelector(".location-change"),copyChange=dashboardSearchForm.querySelector(".location-change");
+      if(sourceChange&&copyChange)copyChange.textContent=sourceChange.textContent;
+    }
+    function createDashboardSearch(){
+      if(dashboardSearchForm)return dashboardSearchForm;
+      dashboardSearchForm=form.cloneNode(true);
+      dashboardSearchForm.id="account-service-search";
+      dashboardSearchForm.classList.add("account-search-mode");
+      dashboardSearchForm.querySelectorAll("[id]").forEach(node=>node.removeAttribute("id"));
+      dashboardSearchForm.addEventListener("submit",event=>{
+        event.preventDefault();
+        form.elements.service.value=dashboardSearchForm.elements.service.value;
+        form.elements.location.value=dashboardSearchForm.elements.location.value;
+        accountVisible=10;loadAccountPosts();
+      });
+      dashboardSearchForm.elements.service.addEventListener("input",()=>{
+        form.elements.service.value=dashboardSearchForm.elements.service.value;
+        accountVisible=10;clearTimeout(discoveryReloadTimer);discoveryReloadTimer=setTimeout(loadAccountPosts,300);
+      });
+      dashboardSearchForm.elements.location.addEventListener("input",()=>{
+        form.elements.location.value=dashboardSearchForm.elements.location.value;
+        accountVisible=10;renderAccountPosts();
+      });
+      dashboardSearchForm.querySelector(".location-change").addEventListener("click",()=>{
+        form.querySelector(".location-change").click();
+        setTimeout(syncDashboardSearch,0);
+      });
+      dashboardSearchForm.querySelector(".location-detect").addEventListener("click",()=>{
+        form.querySelector(".location-detect").click();
+        setTimeout(syncDashboardSearch,0);
+      });
+      dashboardSearchForm.querySelectorAll("[data-service]").forEach(button=>button.addEventListener("click",()=>{
+        form.elements.service.value=button.dataset.service;
+        dashboardSearchForm.elements.service.value=button.dataset.service;
+        dashboardSearchForm.elements.service.focus();
+      }));
+      form.elements.service.addEventListener("input",syncDashboardSearch);
+      form.elements.location.addEventListener("input",syncDashboardSearch);
+      form.querySelector(".location-change").addEventListener("click",()=>setTimeout(syncDashboardSearch,0));
+      form.querySelector(".location-detect").addEventListener("click",()=>setTimeout(syncDashboardSearch,0));
+      const feedback=form.querySelector(".location-feedback");
+      if(feedback)new MutationObserver(syncDashboardSearch).observe(feedback,{childList:true,subtree:true,characterData:true});
+      syncDashboardSearch();
+      return dashboardSearchForm;
+    }
+    function moveSearchForAccount(signed){
+      if(signed){
+        const copy=createDashboardSearch();
+        if(copy.parentElement!==accountSearchSlot)accountSearchSlot.appendChild(copy);
+        syncDashboardSearch();
+      }
+    }
     const accountSafe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     function renderAccountPosts(){
       const grid=mount.querySelector("#account-post-grid");if(!grid)return;
@@ -259,7 +317,7 @@
       const metadataName=user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split("@")[0]||"there";
       heading.textContent=greeting+", "+metadataName+"!";
     }
-    function setAccountState(user){const wasSignedIn=!!accountUser;accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";const profileRoute=route==="my-profile"&&signed;const settingsRoute=route==="account-settings"&&signed;const serviceRoute=route==="offer-service"&&signed;const myServicesRoute=route==="my-services"&&signed;accountHome.hidden=!signed||authRoute||profileRoute||settingsRoute||serviceRoute||myServicesRoute;profilePage.hidden=!signed||!profileRoute;settingsPage.hidden=!signed||!settingsRoute;homePage.hidden=authRoute||signed||profileRoute||settingsRoute||serviceRoute||myServicesRoute;moveSearchForAccount(signed);if(signed&&!wasSignedIn)window.scrollTo(0,0);setServiceVisibility(route,signed);if(signed){updateAccountWelcome(user);if(!accountPosts.length)loadAccountPosts();if(profileRoute)fillPersonalProfile(user);if(settingsRoute)fillSettings(user);}}
+    function setAccountState(user){const wasSignedIn=!!accountUser;accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";const profileRoute=route==="my-profile"&&signed;const settingsRoute=route==="account-settings"&&signed;const serviceRoute=route==="offer-service"&&signed;const myServicesRoute=route==="my-services"&&signed;accountHome.hidden=!signed||authRoute||profileRoute||settingsRoute||serviceRoute||myServicesRoute;profilePage.hidden=!signed||!profileRoute;settingsPage.hidden=!signed||!settingsRoute;homePage.hidden=authRoute||signed||profileRoute||settingsRoute||serviceRoute||myServicesRoute;moveSearchForAccount(signed);setServiceVisibility(route,signed);if(signed){updateAccountWelcome(user);if(!accountPosts.length)loadAccountPosts();if(profileRoute)fillPersonalProfile(user);if(settingsRoute)fillSettings(user);}}
 
     function fillPersonalProfile(user){
       if(!user||!profilePage)return;
