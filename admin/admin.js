@@ -62,30 +62,43 @@ const statusLabel=s=>({pending_review:"Pending review",active:"Approved",rejecte
 const statusClass=s=>s==="active"?"approved":s==="pending_review"?"pending":s==="rejected"?"rejected":"neutral";
 async function loadServices(){
  try{
-  const [{data:counts,error:countError},{data:rows,error}] = await Promise.all([
-   db.from("dla_services").select("id,status",{count:"exact"}),
-   db.from("dla_services").select("id,provider_id,title,description,category,skills,experience,service_mode,price,currency,pricing_unit,location_name,country,status,service_images,created_at,updated_at,reviewer_note,reviewed_at,reviewed_by").order("created_at",{ascending:false}).range(servicePage*SERVICE_PAGE_SIZE,(servicePage+1)*SERVICE_PAGE_SIZE-1)
+  const q=serviceSearch.replace(/[%,()]/g," ").trim();
+  const countQuery=(status)=>{let query=db.from("dla_services").select("id",{count:"exact",head:true});if(status)query=query.eq("status",status);return query;};
+  const [totalCount,pendingCount,approvedCount,rejectedCount]=await Promise.all([
+   countQuery(null),countQuery("pending_review"),countQuery("active"),countQuery("rejected")
   ]);
-  if(error)throw error;if(countError)throw countError;
+  for(const result of [totalCount,pendingCount,approvedCount,rejectedCount])if(result.error)throw result.error;
+  $("#service-total").textContent=totalCount.count??0;$("#service-pending").textContent=pendingCount.count??0;$("#service-approved").textContent=approvedCount.count??0;$("#service-rejected").textContent=rejectedCount.count??0;
+  let providerIds=[];
+  if(q){
+   const p=await db.from("dla_profiles").select("user_id").or("full_name.ilike.%"+q+"%,phone.ilike.%"+q+"%").limit(250);
+   if(p.error)throw p.error;providerIds=(p.data||[]).map(x=>x.user_id);
+  }
+  let query=db.from("dla_services").select("id,provider_id,title,description,category,skills,experience,service_mode,price,currency,pricing_unit,location_name,country,status,service_images,created_at,updated_at,reviewer_note,reviewed_at,reviewed_by",{count:"exact"}).order("created_at",{ascending:false});
+  if(serviceFilter!=="all")query=query.eq("status",serviceFilter);
+  if(q){
+   const clauses=["title.ilike.%"+q+"%","category.ilike.%"+q+"%"];
+   if(/^[0-9a-f-]{36}$/i.test(q)){clauses.push("id.eq."+q,"provider_id.eq."+q);}
+   providerIds.forEach(id=>clauses.push("provider_id.eq."+id));
+   query=query.or(clauses.join(","));
+  }
+  const {data:rows,error,count}=await query.range(servicePage*SERVICE_PAGE_SIZE,(servicePage+1)*SERVICE_PAGE_SIZE-1);
+  if(error)throw error;
   const ids=[...new Set((rows||[]).map(x=>x.provider_id).filter(Boolean))];
   serviceProfiles={};
   if(ids.length){const p=await db.from("dla_profiles").select("user_id,full_name,first_name,last_name,phone,country,language_code,identity_verification_status,address_verification_status,created_at").in("user_id",ids);if(p.error)throw p.error;(p.data||[]).forEach(x=>serviceProfiles[x.user_id]=x);}
-  const total=counts?.length??0;
-  const allCounts={pending_review:0,active:0,rejected:0};
-  (counts||[]).forEach(x=>{if(allCounts[x.status]!==undefined)allCounts[x.status]++;});
-  $("#service-total").textContent=total;$("#service-pending").textContent=allCounts.pending_review;$("#service-approved").textContent=allCounts.active;$("#service-rejected").textContent=allCounts.rejected;
-  serviceRows=rows||[];renderServices();
+  serviceRows=rows||[];renderServices(count??0);
  }catch(e){$("#service-table-body").innerHTML='<tr><td colspan="6" class="empty">Could not load services: '+esc(e.message)+'</td></tr>';say("Service Management could not load. Confirm the Admin Supervisor Migration has been applied: "+e.message,true);}
 }
-function renderServices(){
+function renderServices(totalMatching=serviceRows.length){
  const filtered=serviceRows.filter(x=>{
   if(serviceFilter!=="all"&&x.status!==serviceFilter)return false;
   const p=serviceProfiles[x.provider_id]||{},hay=[x.title,x.id,x.provider_id,x.category,p.full_name,p.phone].join(" ").toLowerCase();
   return !serviceSearch||hay.includes(serviceSearch);
  });
  $("#service-table-body").innerHTML=filtered.length?filtered.map(x=>{const p=serviceProfiles[x.provider_id]||{},name=p.full_name||[p.first_name,p.last_name].filter(Boolean).join(" ")||"Name not provided";return '<tr><td><b>'+esc(x.title)+'</b><small>'+esc(x.category||"Uncategorised")+'</small></td><td><b>'+esc(name)+'</b><small class="mono">'+esc(x.provider_id||"No account ID")+'</small></td><td><span class="mono">'+esc(x.id)+'</span><button class="copy-id" data-copy="'+esc(x.id)+'" title="Copy service ID">Copy</button></td><td>'+esc(dateText(x.created_at))+'</td><td><span class="service-status '+statusClass(x.status)+'">'+esc(statusLabel(x.status))+'</span></td><td><button class="small-btn" data-service-edit="'+esc(x.id)+'">Review / Edit</button></td></tr>';}).join(""):'<tr><td colspan="6" class="empty">No services match this filter.</td></tr>';
- $("#service-page-label").textContent="Page "+(servicePage+1)+" · "+serviceRows.length+" records loaded";
- $("#service-prev").disabled=servicePage===0;$("#service-next").disabled=serviceRows.length<SERVICE_PAGE_SIZE;
+ $("#service-page-label").textContent="Page "+(servicePage+1)+" · "+totalMatching+" matching services";
+ $("#service-prev").disabled=servicePage===0;$("#service-next").disabled=(servicePage+1)*SERVICE_PAGE_SIZE>=totalMatching;
  $("[data-service-edit]").forEach(b=>b.onclick=()=>openServiceDetail(b.dataset.serviceEdit));
  $("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);say("Service ID copied.");}catch{say("Clipboard access is unavailable.",true);}});
 }
@@ -116,7 +129,7 @@ async function reviewService(id,status,note){
 }
 $("#refresh-services").onclick=()=>loadServices();
 $("#service-filter").onchange=e=>{serviceFilter=e.target.value;servicePage=0;loadServices();};
-$("#service-search").oninput=e=>{serviceSearch=e.target.value.trim().toLowerCase();renderServices();};
+let serviceSearchTimer=null;$("#service-search").oninput=e=>{serviceSearch=e.target.value.trim();servicePage=0;clearTimeout(serviceSearchTimer);serviceSearchTimer=setTimeout(()=>loadServices(),300);};
 $("#service-prev").onclick=()=>{if(servicePage>0){servicePage--;loadServices();}};
 $("#service-next").onclick=()=>{if(serviceRows.length===SERVICE_PAGE_SIZE){servicePage++;loadServices();}};
 $("[data-service-close]").onclick=()=>$("#service-detail-dialog").close();
