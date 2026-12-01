@@ -35,6 +35,63 @@
     const accountHome=mount.querySelector("#account-home");
     const profilePage=mount.querySelector("#my-profile");
     const settingsPage=mount.querySelector("#account-settings");
+
+    const servicePage=mount.querySelector("#offer-service");
+    const myServicesPage=mount.querySelector("#my-services");
+    let editingServiceId=null;
+    const serviceForm=mount.querySelector("#dla-service-form");
+    const serviceStatus=mount.querySelector("#dla-service-status");
+    function setServiceVisibility(route,signed){const offer=route==="offer-service"&&signed,owned=route==="my-services"&&signed;servicePage.hidden=!offer;myServicesPage.hidden=!owned;if(offer&&accountUser&&!editingServiceId)serviceForm.reset();if(owned)loadMyServices();}
+    const countryField=serviceForm.elements.country;
+    const bangladeshFields=serviceForm.querySelector(".dla-bangladesh-address");
+    function updateCountryFields(){const isBD=/^bangladesh$/i.test(countryField.value.trim());bangladeshFields.hidden=!isBD;serviceForm.elements.thana_upazila.required=isBD;serviceForm.elements.post_office.required=false;}
+    countryField.addEventListener("input",updateCountryFields);countryField.addEventListener("change",updateCountryFields);
+    function resetServiceForm(){editingServiceId=null;serviceForm.reset();serviceStatus.textContent="";servicePage.querySelector("#dla-service-title").textContent="Offer a Service";serviceForm.querySelector('[type="submit"]').innerHTML='Publish Service <span>→</span>';updateCountryFields();}
+    async function saveService(status){
+      if(!accountUser||!accountClient){serviceStatus.textContent="Please sign in and connect your account before posting.";return;}
+      if(!serviceForm.reportValidity())return;
+      const fd=new FormData(serviceForm),country=String(fd.get("country")||"").trim(),city=String(fd.get("city")||"").trim(),region=String(fd.get("state_region")||"").trim();
+      const title=String(fd.get("title")||"").trim(),description=String(fd.get("description")||"").trim(),price=Number(fd.get("price")||0);
+      if(!title||!description||!country||!city||price<0){serviceStatus.textContent="Please check the required fields and price.";return;}
+      const locationName=[city,region].filter(Boolean).join(", ");
+      const payload={provider_id:accountUser.id,title,description,category:String(fd.get("category")||""),skills:String(fd.get("skills")||""),experience:String(fd.get("experience")||""),service_mode:String(fd.get("service_mode")||"onsite"),price,currency:String(fd.get("currency")||"USD"),pricing_unit:String(fd.get("pricing_unit")||"per_job"),location_name:locationName,country,status};
+      const privateLocation={provider_id:accountUser.id,address_line1:String(fd.get("address_line1")||""),address_line2:String(fd.get("address_line2")||""),city,state_region:region,district_county:String(fd.get("district_county")||""),locality_village:String(fd.get("locality_village")||""),thana_upazila:String(fd.get("thana_upazila")||""),post_office:String(fd.get("post_office")||""),postal_code:String(fd.get("postal_code")||""),country};
+      const buttons=serviceForm.querySelectorAll("button");buttons.forEach(b=>b.disabled=true);serviceStatus.textContent=status==="draft"?"Saving draft…":"Publishing your service…";
+      try{
+        let saved;
+        if(editingServiceId){const result=await accountClient.from("dla_services").update(payload).eq("id",editingServiceId).eq("provider_id",accountUser.id).select("id").single();if(result.error)throw result.error;saved=result.data;}
+        else{const result=await accountClient.from("dla_services").insert(payload).select("id").single();if(result.error)throw result.error;saved=result.data;}
+        const privateResult=await accountClient.from("dla_service_private_locations").upsert({service_id:saved.id,...privateLocation},{onConflict:"service_id"});
+        if(privateResult.error)throw privateResult.error;
+        serviceStatus.textContent=status==="draft"?"Draft saved. You can edit it in My Services.":"Your service is now published and can appear in Find Services.";
+        resetServiceForm();location.hash="my-services";
+      }catch(error){serviceStatus.textContent=error.message||"Your service could not be saved. Check that the latest DLA database migration has been applied.";console.error("DLA service save failed:",error);}
+      finally{buttons.forEach(b=>b.disabled=false);}
+    }
+    serviceForm.addEventListener("submit",event=>{event.preventDefault();saveService("active");});
+    serviceForm.querySelector('[data-service-save="draft"]').addEventListener("click",()=>saveService("draft"));
+    async function loadMyServices(){
+      const list=mount.querySelector("#dla-my-services-list");if(!list||!accountUser)return;
+      if(!accountClient){list.innerHTML="<p>Account database is not connected.</p>";return;}
+      list.innerHTML="<p>Loading your services…</p>";
+      const {data,error}=await accountClient.from("dla_services").select("id,title,description,category,price,currency,pricing_unit,status,created_at").eq("provider_id",accountUser.id).order("created_at",{ascending:false});
+      if(error){list.innerHTML='<p>Could not load your services. Apply the latest DLA service database migration in Supabase.</p>';console.error(error);return;}
+      mount.querySelector("#dla-my-services-count").textContent=(data.length||0)+" service post"+(data.length===1?"":"s");
+      list.innerHTML=data.length?data.map(s=>'<article class="dla-owned-service"><div><span class="dla-service-status-pill is-'+accountSafe(s.status)+'">'+accountSafe(s.status)+'</span><h3>'+accountSafe(s.title)+'</h3><p>'+accountSafe(s.category)+' · '+accountSafe(s.currency)+' '+Number(s.price||0).toLocaleString()+' · '+accountSafe(s.pricing_unit||"per job")+'</p><p>'+accountSafe((s.description||"").slice(0,180))+'</p></div><div class="dla-owned-service-actions"><button type="button" data-edit-service="'+accountSafe(s.id)+'">Edit</button><button type="button" data-toggle-service="'+accountSafe(s.id)+'" data-status="'+accountSafe(s.status)+'">'+(s.status==="paused"?"Resume":"Pause")+'</button><button type="button" data-delete-service="'+accountSafe(s.id)+'">Delete</button></div></article>').join(""):'<div class="account-feed-empty"><strong>You have not posted a service yet</strong><p>Share your skills and let customers discover what you offer.</p><a href="#offer-service">Create your first service →</a></div>';
+      list.querySelectorAll("[data-edit-service]").forEach(b=>b.addEventListener("click",()=>editService(b.dataset.editService)));
+      list.querySelectorAll("[data-toggle-service]").forEach(b=>b.addEventListener("click",()=>toggleService(b.dataset.toggleService,b.dataset.status)));
+      list.querySelectorAll("[data-delete-service]").forEach(b=>b.addEventListener("click",()=>deleteService(b.dataset.deleteService)));
+    }
+    async function editService(id){
+      const {data,error}=await accountClient.from("dla_services").select("*").eq("id",id).eq("provider_id",accountUser.id).single();if(error||!data)return;
+      const {data:address}=await accountClient.from("dla_service_private_locations").select("*").eq("service_id",id).single();
+      editingServiceId=id;location.hash="offer-service";
+      Object.entries({title:data.title,description:data.description,category:data.category,skills:data.skills,experience:data.experience,service_mode:data.service_mode,price:data.price,currency:data.currency,pricing_unit:data.pricing_unit,country:address?.country||data.country,address_line1:address?.address_line1,address_line2:address?.address_line2,city:address?.city||data.location_name,state_region:address?.state_region,district_county:address?.district_county,locality_village:address?.locality_village,thana_upazila:address?.thana_upazila,post_office:address?.post_office,postal_code:address?.postal_code}).forEach(([key,value])=>{if(value!==undefined&&value!==null&&serviceForm.elements[key])serviceForm.elements[key].value=value;});
+      updateCountryFields();servicePage.querySelector("#dla-service-title").textContent="Edit Your Service";serviceForm.querySelector('[type="submit"]').innerHTML='Update & Publish <span>→</span>';
+    }
+    async function toggleService(id,current){const next=current==="paused"?"active":"paused";const {error}=await accountClient.from("dla_services").update({status:next}).eq("id",id).eq("provider_id",accountUser.id);if(error)alert(error.message);else loadMyServices();}
+    async function deleteService(id){if(!confirm("Delete this service post? This cannot be undone."))return;const {error}=await accountClient.from("dla_services").delete().eq("id",id).eq("provider_id",accountUser.id);if(error)alert(error.message);else loadMyServices();}
+
     let accountPosts=[],accountVisible=10,accountUser=null,selectedFavoriteCategory="";
     const accountClient=cmsConfig.url&&cmsConfig.anonKey&&window.supabase?window.dlaGetClient():null;
     const form = mount.querySelector("#service-search");
@@ -93,7 +150,7 @@
       const metadataName=user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split("@")[0]||"there";
       heading.textContent=greeting+", "+metadataName+"!";
     }
-    function setAccountState(user){accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";const profileRoute=route==="my-profile"&&signed;const settingsRoute=route==="account-settings"&&signed;accountHome.hidden=!signed||authRoute||profileRoute||settingsRoute;profilePage.hidden=!signed||!profileRoute;settingsPage.hidden=!signed||!settingsRoute;homePage.hidden=authRoute||signed||route==="find-jobs"||profileRoute||settingsRoute;jobsPage.hidden=authRoute||route!=="find-jobs";moveSearchForAccount(signed);if(signed){updateAccountWelcome(user);if(!accountPosts.length)loadAccountPosts();if(profileRoute)fillPersonalProfile(user);if(settingsRoute)fillSettings(user);}}
+    function setAccountState(user){accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";const profileRoute=route==="my-profile"&&signed;const settingsRoute=route==="account-settings"&&signed;const serviceRoute=route==="offer-service"&&signed;const myServicesRoute=route==="my-services"&&signed;accountHome.hidden=!signed||authRoute||profileRoute||settingsRoute||serviceRoute||myServicesRoute;profilePage.hidden=!signed||!profileRoute;settingsPage.hidden=!signed||!settingsRoute;homePage.hidden=authRoute||signed||route==="find-jobs"||profileRoute||settingsRoute||serviceRoute||myServicesRoute;jobsPage.hidden=authRoute||route!=="find-jobs";moveSearchForAccount(signed);setServiceVisibility(route,signed);if(signed){updateAccountWelcome(user);if(!accountPosts.length)loadAccountPosts();if(profileRoute)fillPersonalProfile(user);if(settingsRoute)fillSettings(user);}}
 
     function fillPersonalProfile(user){
       if(!user||!profilePage)return;
@@ -230,7 +287,7 @@
 
     let jobsInitialized=false,jobsMap=null,allJobs=[],jobMarkers=new Map();
     const safeText=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    const showRoute=()=>{const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const isAuth=route==="login"||route==="signup";const isJobs=route==="find-jobs";const isProfile=route==="my-profile"&&!!accountUser;const isSettings=route==="account-settings"&&!!accountUser;jobsPage.hidden=isAuth||!isJobs;homePage.hidden=isAuth||!!accountUser||isJobs||isProfile||isSettings;accountHome.hidden=isAuth||!accountUser||isJobs||isProfile||isSettings;profilePage.hidden=!isProfile;settingsPage.hidden=!isSettings;if(isProfile)fillPersonalProfile(accountUser);if(isSettings)fillSettings(accountUser);if(isJobs&&!jobsInitialized){jobsInitialized=true;initJobs();}if(isJobs&&jobsMap)setTimeout(()=>jobsMap.invalidateSize(),120);};
+    const showRoute=()=>{const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const isAuth=route==="login"||route==="signup";const isJobs=route==="find-jobs";const isProfile=route==="my-profile"&&!!accountUser;const isSettings=route==="account-settings"&&!!accountUser;const isOffer=route==="offer-service"&&!!accountUser;const isMyServices=route==="my-services"&&!!accountUser;jobsPage.hidden=isAuth||!isJobs;homePage.hidden=isAuth||!!accountUser||isJobs||isProfile||isSettings||isOffer||isMyServices;accountHome.hidden=isAuth||!accountUser||isJobs||isProfile||isSettings||isOffer||isMyServices;profilePage.hidden=!isProfile;settingsPage.hidden=!isSettings;setServiceVisibility(route,!!accountUser);if(isProfile)fillPersonalProfile(accountUser);if(isSettings)fillSettings(accountUser);if(isJobs&&!jobsInitialized){jobsInitialized=true;initJobs();}if(isJobs&&jobsMap)setTimeout(()=>jobsMap.invalidateSize(),120);};
     window.addEventListener("hashchange",showRoute);showRoute();
     async function initJobs(){
       const list=mount.querySelector("#jobs-list"),count=mount.querySelector("#jobs-result-count"),mapCount=mount.querySelector("#jobs-map-total");
