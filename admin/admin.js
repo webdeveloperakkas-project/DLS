@@ -71,7 +71,7 @@ async function loadServiceCategories(){
   if(error)throw error;
   $("#service-category-list").innerHTML=rows.length?rows.map(x=>'<div class="data-row"><span class="mini-icon">'+esc(x.icon||"◈")+'</span><div class="row-main"><b>'+esc(x.name)+'</b><small>'+esc(x.description||"")+'</small></div><span class="status '+(x.is_active?"":"off")+'">'+(x.is_active?"Active":"Disabled")+'</span><span class="status '+(x.is_featured?"":"off")+'">'+(x.is_featured?"Featured":"Not featured")+'</span><div class="row-actions"><button class="small-btn" data-edit-service-category="'+x.id+'">Edit</button><button class="small-btn danger" data-delete-service-category="'+x.id+'">Delete</button></div></div>').join(""):'<div class="empty">No service categories yet.</div>';
   $("[data-edit-service-category]").forEach(b=>b.onclick=()=>editServiceCategory(rows.find(x=>x.id===b.dataset.editServiceCategory)));
-  $("[data-delete-service-category]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this service category? Existing service posts are retained."))return;const {error}=await db.from("dla_service_categories").delete().eq("id",b.dataset.deleteServiceCategory);if(error)say(error.message,true);else{say("Service category deleted.");loadServiceCategories();}});
+  $("[data-delete-service-category]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this service category? Existing service posts are retained."))return;const {error}=await db.from("dla_service_categories").update({is_active:false,is_featured:false,updated_at:new Date().toISOString()}).eq("id",b.dataset.deleteServiceCategory);if(error)say(error.message,true);else{say("Service category disabled. Existing service records are preserved.");loadServiceCategories();}});
  }catch(e){say("Could not load service categories. Apply the Find Services GPS migration: "+e.message,true);}
 }
 function editServiceCategory(row){
@@ -82,9 +82,12 @@ function editServiceCategory(row){
 }
 $("#add-service-category").onclick=()=>editServiceCategory(null);
 $("#service-category-form").onsubmit=async e=>{
- e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.is_active=f.elements.is_active.checked;d.is_featured=f.elements.is_featured.checked;d.sort_order=Number(d.sort_order)||0;
- const q=editingServiceCategory?db.from("dla_service_categories").update(d).eq("id",editingServiceCategory.id):db.from("dla_service_categories").insert(d);
- const {error}=await q;if(error){say(error.message,true);return;}$("#service-category-dialog").close();say("Service category saved. Website form and discovery cards now use this list.");loadServiceCategories();
+ e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));delete d.id;d.is_active=f.elements.is_active.checked;d.is_featured=f.elements.is_featured.checked;d.sort_order=Number(d.sort_order)||0;
+ const previousName=editingServiceCategory?.name;
+ const q=editingServiceCategory?db.from("dla_service_categories").update({...d,updated_at:new Date().toISOString()}).eq("id",editingServiceCategory.id):db.from("dla_service_categories").insert(d);
+ const {error}=await q;if(error){say(error.message,true);return;}
+ if(previousName&&previousName!==d.name){const renamed=await db.from("dla_services").update({category:d.name}).eq("category",previousName);if(renamed.error){say("Category saved, but existing service labels could not be updated: "+renamed.error.message,true);}}
+ $("#service-category-dialog").close();say("Service category saved. Website form and discovery cards now use this list.");loadServiceCategories();
 };
 $("[data-service-category-close]").onclick=()=>$("#service-category-dialog").close();
 async function loadLanguages(){try{const {data:rows,error}=await db.from("dla_languages").select("*").order("name",{ascending:true});if(error)throw error;$("#stat-languages").textContent=rows.filter(x=>x.is_active).length;$("#language-list").innerHTML=rows.length?rows.map(x=>`<div class="data-row"><div class="row-main"><b>${esc(x.name)} ${x.is_default?'<span class="status">Default</span>':""}</b><small>${esc(x.native_name||x.code)} · ${esc(x.code)}</small></div><span class="status ${x.is_active?"":"off"}">${x.is_active?"Enabled":"Disabled"}</span><div class="row-actions"><button class="small-btn" data-edit-lang="${x.id}">Edit</button><button class="small-btn danger" data-delete-lang="${x.id}">Delete</button></div></div>`).join(""):'<div class="empty">Add the languages your website should support.</div>';$$("[data-edit-lang]").forEach(b=>b.onclick=()=>editLanguage(rows.find(x=>x.id===b.dataset.editLang)));$$("[data-delete-lang]").forEach(b=>b.onclick=()=>removeRow("dla_languages",b.dataset.deleteLang,loadLanguages));}catch(e){say("Could not load languages: "+e.message,true);}}
