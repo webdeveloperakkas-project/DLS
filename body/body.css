@@ -407,3 +407,34 @@ body{background:#F2F9FC;color:#243746}.hero-section{background:radial-gradient(e
 @media(max-width:600px){.account-welcome{display:block}}
 /* Avoid decorative edge strokes in the desktop header; retain the real header divider. */
 .site-header::before,.site-header::after,.header-inner::before,.header-inner::after{content:none!important;display:none!important}
+
+
+/* Unified ocean-blue Quick Discovery card: search first, categories underneath. */
+.account-discovery-card{max-width:1240px;margin:0 auto 30px;padding:24px;border:1px solid rgba(255,255,255,.22);border-radius:22px;background:linear-gradient(132deg,#15A3D6 0%,#0877A5 100%);box-shadow:0 16px 36px rgba(8,119,165,.16)}
+.account-discovery-card .account-search-slot{max-width:none;margin:0 0 22px}
+.account-discovery-card .hero-search.account-search-mode{position:relative;left:auto;right:auto;bottom:auto;width:100%;max-width:none;margin:0;padding:0;transform:none;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
+.account-discovery-card .hero-search.account-search-mode .search-heading{margin-bottom:13px}
+.account-discovery-card .hero-search.account-search-mode .search-heading span{color:rgba(255,255,255,.84)}
+.account-discovery-card .hero-search.account-search-mode .search-heading strong{color:#fff;font-size:20px}
+.account-discovery-card .hero-search.account-search-mode .search-controls{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:10px}
+.account-discovery-card .hero-search.account-search-mode .search-field,.account-discovery-card .hero-search.account-search-mode .search-location{min-height:58px;border:1px solid rgba(255,255,255,.7);background:#fff}
+.account-discovery-card .hero-search.account-search-mode .hero-search-submit{min-width:112px;background:#F5D66B;color:#243746}
+.account-discovery-card .hero-search.account-search-mode .hero-search-submit:hover{background:#EFC84D}
+.account-discovery-card .hero-search.account-search-mode .hero-popular{margin-top:11px;padding-top:0}
+.account-discovery-card .hero-search.account-search-mode .hero-popular>span{color:rgba(255,255,255,.9)}
+.account-discovery-card .hero-search.account-search-mode .hero-popular button{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.34);color:#fff}
+.account-discovery-card .hero-search.account-search-mode .hero-popular button:hover{background:#fff;color:#0877A5}
+.account-discovery-card .hero-search.account-search-mode .location-feedback{color:rgba(255,255,255,.86)}
+.account-discovery-card .account-favorites{max-width:none;margin:0}
+.account-discovery-card .account-favorites-heading{margin:0 0 13px}
+.account-discovery-card .account-favorites-heading .account-eyebrow{color:#DDF6FF}
+.account-discovery-card .account-favorites-heading h2{margin:5px 0 4px;color:#fff;font-size:20px}
+.account-discovery-card .account-favorites-heading p{color:rgba(255,255,255,.84)}
+.account-discovery-card .account-favorite-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.account-discovery-card .account-favorite-card{min-height:116px;border-color:rgba(255,255,255,.68);background:rgba(255,255,255,.97);box-shadow:0 7px 18px rgba(3,66,94,.1)}
+.account-discovery-card .account-favorite-card:hover{border-color:#fff;box-shadow:0 11px 24px rgba(3,66,94,.18)}
+.account-discovery-card .account-favorite-card.is-selected{border-color:#F5D66B;background:#FFFDF5;box-shadow:0 0 0 2px rgba(245,214,107,.42),0 10px 22px rgba(3,66,94,.15)}
+.account-discovery-card .account-favorite-card.is-selected .account-favorite-check{border-color:#0877A5;background:#0877A5}
+@media(max-width:1050px){.account-discovery-card .account-favorite-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.account-discovery-card{padding:18px 15px;border-radius:18px;margin-bottom:23px}.account-discovery-card .account-search-slot{margin-bottom:20px}.account-discovery-card .hero-search.account-search-mode .search-controls{grid-template-columns:1fr}.account-discovery-card .hero-search.account-search-mode .search-heading strong{font-size:18px}.account-discovery-card .hero-search.account-search-mode .hero-search-submit{min-height:48px}.account-discovery-card .account-favorite-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.account-discovery-card .account-favorite-card{min-height:108px;padding:12px 10px}}
+@media(prefers-reduced-motion:reduce){.account-discovery-card .account-favorite-card{transition:none}}
