@@ -33,6 +33,7 @@
     const jobsPage = mount.querySelector(".find-jobs-page");
     const homePage = mount.querySelector(".home-page");
     const accountHome=mount.querySelector("#account-home");
+    const profilePage=mount.querySelector("#my-profile");
     let accountPosts=[],accountVisible=10,accountUser=null,selectedFavoriteCategory="";
     const accountClient=cmsConfig.url&&cmsConfig.anonKey&&window.supabase?window.dlaGetClient():null;
     const form = mount.querySelector("#service-search");
@@ -91,13 +92,113 @@
       const metadataName=user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split("@")[0]||"there";
       heading.textContent=greeting+", "+metadataName+"!";
     }
-    function setAccountState(user){accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";accountHome.hidden=!signed||authRoute;homePage.hidden=authRoute||signed||route==="find-jobs";jobsPage.hidden=authRoute||route!=="find-jobs";moveSearchForAccount(signed);if(signed){updateAccountWelcome(user);if(!accountPosts.length)loadAccountPosts();}}
+    function setAccountState(user){accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";const profileRoute=route==="my-profile";accountHome.hidden=!signed||authRoute||profileRoute;profilePage.hidden=!signed||!profileRoute;homePage.hidden=authRoute||signed||route==="find-jobs"||profileRoute;jobsPage.hidden=authRoute||route!=="find-jobs";moveSearchForAccount(signed);if(signed){updateAccountWelcome(user);if(!accountPosts.length)loadAccountPosts();if(profileRoute)fillPersonalProfile(user);}}
+
+    function fillPersonalProfile(user){
+      if(!user||!profilePage)return;
+      const meta=user.user_metadata||{},name=String(meta.full_name||meta.name||"").trim().split(/\\s+/);
+      const form=profilePage.querySelector("#dla-personal-form");
+      if(!form)return;
+      form.elements.first_name.value=meta.first_name||name[0]||"";
+      form.elements.last_name.value=meta.last_name||(name.length>1?name.slice(1).join(" "):"");
+      form.elements.phone.value=meta.phone||user.phone||"";
+      form.elements.email.value=user.email||"";
+    }
+    function setProfileStatus(id,message,isError=false){const node=profilePage.querySelector("#"+id);if(node){node.textContent=message;node.style.color=isError?"#B54747":"#0877A5";}}
+    profilePage.querySelectorAll("[data-profile-tab]").forEach(tab=>tab.addEventListener("click",()=>{
+      const key=tab.dataset.profileTab;
+      profilePage.querySelectorAll("[data-profile-tab]").forEach(item=>{const active=item===tab;item.classList.toggle("is-active",active);item.setAttribute("aria-selected",String(active));});
+      profilePage.querySelectorAll("[data-profile-panel]").forEach(panel=>{const active=panel.dataset.profilePanel===key;panel.hidden=!active;panel.classList.toggle("is-active",active);});
+      stopSelfieCamera();
+    }));
+    profilePage.querySelector("#dla-personal-form").addEventListener("submit",async event=>{
+      event.preventDefault();
+      const form=event.currentTarget,button=form.querySelector('[type="submit"]'),fd=new FormData(form);
+      const first=String(fd.get("first_name")||"").trim(),last=String(fd.get("last_name")||"").trim(),email=String(fd.get("email")||"").trim(),phone=String(fd.get("phone")||"").trim();
+      if(!accountClient){setProfileStatus("dla-personal-status","Supabase is not connected. Your details cannot be saved yet.",true);return;}
+      button.disabled=true;button.textContent="Saving…";setProfileStatus("dla-personal-status","");
+      try{
+        const update={data:{...(accountUser?.user_metadata||{}),first_name:first,last_name:last,full_name:[first,last].filter(Boolean).join(" "),phone}};
+        if(email&&email!==accountUser?.email)update.email=email;
+        const {data,error}=await accountClient.auth.updateUser(update);
+        if(error)throw error;
+        accountUser=data.user||accountUser;window.DLA_CURRENT_USER=accountUser;
+        window.dispatchEvent(new CustomEvent("dla:auth-state",{detail:{user:accountUser}}));
+        setProfileStatus("dla-personal-status",email!==accountUser?.email?"Profile saved. Check your new email address to confirm the change.":"Your personal details have been saved.");
+      }catch(error){setProfileStatus("dla-personal-status",error.message||"Could not save your details.",true);}
+      finally{button.disabled=false;button.innerHTML='Save Personal Details <span>→</span>';}
+    });
+    const verificationBucket="dla-private-verification";
+    let selfieStream=null,selfieBlob=null;
+    const selfieVideo=profilePage.querySelector("#dla-selfie-video"),selfiePreview=profilePage.querySelector("#dla-selfie-preview"),cameraPlaceholder=profilePage.querySelector("#dla-camera-placeholder");
+    function stopSelfieCamera(){if(selfieStream){selfieStream.getTracks().forEach(track=>track.stop());selfieStream=null;}if(selfieVideo){selfieVideo.pause();selfieVideo.srcObject=null;selfieVideo.hidden=true;}const capture=profilePage.querySelector("#dla-camera-capture");if(capture)capture.disabled=true;}
+    profilePage.querySelector("#dla-camera-start").addEventListener("click",async()=>{
+      const status=profilePage.querySelector("#dla-camera-status");
+      if(!navigator.mediaDevices?.getUserMedia){status.textContent="Live camera is unavailable. Open DLA using a secure HTTPS connection and a supported browser.";return;}
+      try{
+        stopSelfieCamera();selfieBlob=null;selfiePreview.hidden=true;
+        selfieStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:960}},audio:false});
+        selfieVideo.srcObject=selfieStream;selfieVideo.hidden=false;cameraPlaceholder.hidden=true;
+        await selfieVideo.play();profilePage.querySelector("#dla-camera-capture").disabled=false;
+        status.textContent="Camera is active. Center your face and select Capture Selfie.";
+      }catch(error){status.textContent=error.name==="NotAllowedError"?"Camera permission was denied. Allow camera access in your browser settings.":"Could not start the camera. Check that no other app is using it.";stopSelfieCamera();}
+    });
+    profilePage.querySelector("#dla-camera-capture").addEventListener("click",()=>{
+      if(!selfieStream||!selfieVideo.videoWidth)return;
+      const canvas=profilePage.querySelector("#dla-selfie-canvas");canvas.width=selfieVideo.videoWidth;canvas.height=selfieVideo.videoHeight;
+      const ctx=canvas.getContext("2d");ctx.translate(canvas.width,0);ctx.scale(-1,1);ctx.drawImage(selfieVideo,0,0,canvas.width,canvas.height);
+      canvas.toBlob(blob=>{if(!blob)return;selfieBlob=new File([blob],"live-selfie.jpg",{type:"image/jpeg"});selfiePreview.src=URL.createObjectURL(blob);selfiePreview.hidden=false;selfieVideo.hidden=true;cameraPlaceholder.hidden=true;stopSelfieCamera();profilePage.querySelector("#dla-camera-retake").hidden=false;profilePage.querySelector("#dla-camera-status").textContent="Selfie captured. You can retake it before submitting.";}, "image/jpeg",.9);
+    });
+    profilePage.querySelector("#dla-camera-retake").addEventListener("click",()=>{selfieBlob=null;selfiePreview.hidden=true;cameraPlaceholder.hidden=false;profilePage.querySelector("#dla-camera-retake").hidden=true;profilePage.querySelector("#dla-camera-status").textContent="Select Start Camera to take a new selfie.";});
+    profilePage.querySelectorAll('input[type="file"]').forEach(input=>input.addEventListener("change",()=>{
+      const file=input.files?.[0],label=input.closest(".dla-upload-card")?.querySelector(".dla-file-name");
+      if(label)label.textContent=file?file.name:"Choose file";
+      if(file&&(file.size>8*1024*1024||!["image/jpeg","image/png","application/pdf"].includes(file.type))){input.value="";if(label)label.textContent="Choose a JPG, PNG or PDF up to 8 MB";setProfileStatus(input.closest("#dla-id-form")?"dla-id-status":"dla-address-status","Please choose a JPG, PNG or PDF file smaller than 8 MB.",true);if(label)label.textContent="Choose a valid file";return;}
+      setProfileStatus(input.closest("#dla-id-form")?"dla-id-status":"dla-address-status","");
+    }));
+    async function uploadPrivateFile(file,folder){
+      if(!file||file.size>8*1024*1024||!["image/jpeg","image/png","application/pdf"].includes(file.type))throw new Error("Choose a JPG, PNG or PDF file smaller than 8 MB.");
+      const ext=file.type==="application/pdf"?"pdf":file.type==="image/png"?"png":"jpg";
+      const path=accountUser.id+"/"+folder+"/"+crypto.randomUUID()+"."+ext;
+      const {error}=await accountClient.storage.from(verificationBucket).upload(path,file,{upsert:false,contentType:file.type});
+      if(error)throw error;
+      return path;
+    }
+    async function submitVerification(form,type,statusId,buttonLabel,metadata,files){
+      const button=form.querySelector('[type="submit"]');button.disabled=true;button.textContent="Submitting securely…";setProfileStatus(statusId,"");
+      const uploaded=[];
+      try{
+        if(!accountClient||!accountUser)throw new Error("Please sign in again before submitting verification.");
+        for(const item of files){uploaded.push(await uploadPrivateFile(item.file,item.folder));}
+        const {error}=await accountClient.from("dla_verification_submissions").insert({user_id:accountUser.id,verification_type:type,details:metadata,file_paths:uploaded});
+        if(error)throw error;
+        setProfileStatus(statusId,"Your "+(type==="identity"?"ID":"address")+" verification has been submitted securely and is pending review.");
+        form.reset();form.querySelectorAll(".dla-file-name").forEach(node=>node.textContent="Choose file");
+        if(type==="identity"){selfieBlob=null;selfiePreview.hidden=true;cameraPlaceholder.hidden=false;profilePage.querySelector("#dla-camera-retake").hidden=true;profilePage.querySelector("#dla-camera-status").textContent="A new live selfie is required for the next submission.";}
+      }catch(error){
+        if(uploaded.length){try{await accountClient.storage.from(verificationBucket).remove(uploaded);}catch(cleanupError){console.warn("Could not clean up incomplete verification uploads",cleanupError);}}
+        const message=error.message||"Verification could not be submitted.";
+        setProfileStatus(statusId,message.includes("Bucket not found")||message.includes("does not exist")||message.includes("relation")?"Verification storage is not configured yet. Run supabase/profile-verification.sql in the Supabase SQL Editor, then try again.":message,true);
+      }finally{button.disabled=false;button.textContent=buttonLabel;}
+    }
+    profilePage.querySelector("#dla-id-form").addEventListener("submit",event=>{
+      event.preventDefault();const form=event.currentTarget,fd=new FormData(form);
+      if(!selfieBlob){setProfileStatus("dla-id-status","Please start the live camera and capture your selfie before submitting.",true);return;}
+      submitVerification(form,"identity","dla-id-status","Submit ID Verification →",{document_type:fd.get("document_type"),document_number:fd.get("document_number")},[{file:fd.get("id_front"),folder:"identity-front"},{file:fd.get("id_back"),folder:"identity-back"},{file:selfieBlob,folder:"live-selfie"}]);
+    });
+    profilePage.querySelector("#dla-address-form").addEventListener("submit",event=>{
+      event.preventDefault();const form=event.currentTarget,fd=new FormData(form),address={};
+      ["address_line1","address_line2","city","postcode","country","proof_type"].forEach(key=>address[key]=fd.get(key));
+      submitVerification(form,"address","dla-address-status","Submit Address Verification →",address,[{file:fd.get("address_document"),folder:"address-proof"}]);
+    });
+    window.addEventListener("beforeunload",stopSelfieCamera);
+
     window.addEventListener("dla:auth-state",e=>setAccountState(e.detail?.user||null));
     if(window.DLA_CURRENT_USER)setAccountState(window.DLA_CURRENT_USER);
 
     let jobsInitialized=false,jobsMap=null,allJobs=[],jobMarkers=new Map();
     const safeText=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    const showRoute=()=>{const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const isAuth=route==="login"||route==="signup";const isJobs=route==="find-jobs";jobsPage.hidden=isAuth||!isJobs;homePage.hidden=isAuth||!!accountUser||isJobs;accountHome.hidden=isAuth||!accountUser||isJobs;if(isJobs&&!jobsInitialized){jobsInitialized=true;initJobs();}if(isJobs&&jobsMap)setTimeout(()=>jobsMap.invalidateSize(),120);};
+    const showRoute=()=>{const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const isAuth=route==="login"||route==="signup";const isJobs=route==="find-jobs";const isProfile=route==="my-profile"&&!!accountUser;jobsPage.hidden=isAuth||!isJobs;homePage.hidden=isAuth||!!accountUser||isJobs||isProfile;accountHome.hidden=isAuth||!accountUser||isJobs||isProfile;profilePage.hidden=!isProfile;if(isProfile)fillPersonalProfile(accountUser);if(isJobs&&!jobsInitialized){jobsInitialized=true;initJobs();}if(isJobs&&jobsMap)setTimeout(()=>jobsMap.invalidateSize(),120);};
     window.addEventListener("hashchange",showRoute);showRoute();
     async function initJobs(){
       const list=mount.querySelector("#jobs-list"),count=mount.querySelector("#jobs-result-count"),mapCount=mount.querySelector("#jobs-map-total");
