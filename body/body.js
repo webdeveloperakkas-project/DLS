@@ -493,13 +493,22 @@
       if(now-lastAddressLookupAt<60000)return;
       lastAddressLookupAt=now;
       try{
-        const response=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`);
+        const response=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`);
         if(!response.ok)throw new Error("Address lookup failed");
         const data=await response.json(),address=data.address||{};
-        const area=[address.suburb,address.neighbourhood,address.city_district,address.city,address.town,address.county].find(Boolean);
-        locationInput.value=area||data.display_name||`${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+        const parts=[
+          address.house_number,
+          address.road||address.pedestrian||address.residential||address.footway,
+          address.neighbourhood||address.suburb||address.quarter,
+          address.city_district||address.city||address.town||address.village,
+          address.county,
+          address.state,
+          address.postcode,
+          address.country
+        ].filter((value,index,array)=>value&&array.indexOf(value)===index);
+        locationInput.value=parts.length?parts.join(", "):(data.display_name||`${latitude.toFixed(6)}, ${longitude.toFixed(6)}`);
       }catch{
-        locationInput.value=`${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+        locationInput.value=`${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
       }
       locationInput.setAttribute("readonly","");
       changeLocation.textContent="Change";
