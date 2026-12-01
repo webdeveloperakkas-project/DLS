@@ -169,3 +169,34 @@ body{background:#F2F9FC;color:#243746}.brand-mark,.language-globe,.eyebrow,.mobi
 .site-header.is-authenticated .mobile-account-bottom button{margin-top:10px;padding:13px 15px;border:0;border-radius:9px;background:#FFF0EE;color:#B23B31;text-align:left;font-weight:750;cursor:pointer}
 @media(min-width:861px){.site-header.is-authenticated .mobile-menu-toggle{display:flex!important}.site-header.is-authenticated .mobile-panel{transform:translateX(-105%);visibility:hidden;pointer-events:none}.site-header.is-authenticated .mobile-panel.is-open{transform:translateX(0);visibility:visible;pointer-events:auto}}
 @media(max-width:860px){.site-header.is-authenticated .header-inner{padding:0 12px;gap:8px}.site-header.is-authenticated .mobile-menu-toggle{width:34px;height:34px;flex-basis:34px}.site-header.is-authenticated .profile-menu{margin-left:auto}.site-header.is-authenticated .header-actions{display:none}}
+
+
+/* Signed-in account tools: notifications, language, then profile. */
+.account-header-tools{display:flex;align-items:center;gap:14px;order:3;margin-left:10px}
+.account-header-tools[hidden]{display:none!important}
+.site-header.is-authenticated .header-inner{gap:clamp(12px,2vw,28px)}
+.site-header.is-authenticated .header-actions{display:flex!important;order:2;margin-left:auto}
+.site-header.is-authenticated .header-actions .login-link,
+.site-header.is-authenticated .header-actions .signup-button{display:none!important}
+.site-header.is-authenticated .account-header-tools{display:flex!important;order:3;margin-left:0}
+.notification-menu-trigger{position:relative;width:40px;height:40px;display:grid;place-items:center;border:1px solid #DCEEF5;border-radius:50%;background:#fff;color:#0877A5;transition:background .2s,border-color .2s}
+.notification-menu-trigger:hover{background:#E7F5FA;border-color:#B9DFED}
+.notification-menu-trigger svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.notification-indicator{position:absolute;right:8px;top:7px;width:8px;height:8px;border-radius:50%;background:#E45C54;border:2px solid #fff}
+.notification-indicator[hidden]{display:none}
+.account-header-tools .profile-menu{order:0;margin:0}
+.profile-dropdown .profile-logout{margin-top:7px;padding:11px;border:0;border-top:1px solid #edf3f6;border-radius:0 0 8px 8px;background:#fff;color:#B23B31;text-align:left;font:700 12px "DM Sans","Hind Siliguri",sans-serif;cursor:pointer}
+.profile-dropdown .profile-logout:hover{background:#FFF0EE}
+.site-header.is-authenticated .mobile-panel .mobile-account-bottom{display:none!important}
+.site-header.is-authenticated .account-mobile-links{padding-bottom:14px}
+@media(max-width:860px){
+ .site-header.is-authenticated .header-inner{gap:7px}
+ .site-header.is-authenticated .header-actions{display:flex!important;order:2;margin-left:auto}
+ .site-header.is-authenticated .header-actions .language-switch{display:flex!important;padding:4px}
+ .site-header.is-authenticated .header-actions .lang-other,
+ .site-header.is-authenticated .header-actions .lang-divider{display:none}
+ .site-header.is-authenticated .account-header-tools{order:3;gap:7px;margin-left:0}
+ .site-header.is-authenticated .notification-menu-trigger{width:34px;height:34px}
+ .site-header.is-authenticated .profile-menu-trigger{width:34px;height:34px}
+ .site-header.is-authenticated .profile-dropdown{right:0;top:43px}
+}
