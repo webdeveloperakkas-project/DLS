@@ -96,3 +96,28 @@ drop policy if exists "Customers can publish own jobs" on public.dla_jobs;
 create policy "Customers can publish own jobs" on public.dla_jobs for insert to authenticated with check(auth.uid()=customer_id);
 drop policy if exists "Customers can update own jobs" on public.dla_jobs;
 create policy "Customers can update own jobs" on public.dla_jobs for update to authenticated using(auth.uid()=customer_id) with check(auth.uid()=customer_id);
+
+-- Provider-offered services shown together with customer job requests on the signed-in DLA homepage.
+create table if not exists public.dla_services (
+ id uuid primary key default gen_random_uuid(),
+ provider_id uuid references auth.users(id) on delete set null,
+ title text not null,
+ description text not null default '',
+ category text not null,
+ price numeric(12,2) not null default 0 check(price>=0),
+ currency text not null default 'USD',
+ location_name text not null default '',
+ country text not null default '',
+ status text not null default 'draft' check(status in ('draft','active','paused','closed')),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+create index if not exists dla_services_active_created_idx on public.dla_services(status,created_at desc);
+create index if not exists dla_services_category_idx on public.dla_services(category);
+alter table public.dla_services enable row level security;
+drop policy if exists "Public can discover active services" on public.dla_services;
+create policy "Public can discover active services" on public.dla_services for select to anon,authenticated using(status='active');
+drop policy if exists "Providers can publish own services" on public.dla_services;
+create policy "Providers can publish own services" on public.dla_services for insert to authenticated with check(auth.uid()=provider_id);
+drop policy if exists "Providers can update own services" on public.dla_services;
+create policy "Providers can update own services" on public.dla_services for update to authenticated using(auth.uid()=provider_id) with check(auth.uid()=provider_id);

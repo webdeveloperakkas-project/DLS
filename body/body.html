@@ -1,3 +1,19 @@
+<section class="account-home" id="account-home" hidden aria-labelledby="account-home-title">
+  <div class="account-home-shell">
+    <div class="account-welcome"><div><span class="account-eyebrow">DAILY LIFE, MADE EASIER</span><h1 id="account-home-title">Find Your Favorite <em>Service</em></h1><p>Discover helpful services and opportunities for your everyday needs.</p></div><a class="account-profile-shortcut" href="#my-profile">My Account <span>↗</span></a></div>
+    <form class="account-search" id="account-search-form">
+      <label class="account-search-field"><span>⌕</span><input id="account-keyword" type="search" placeholder="What service or help do you need?" aria-label="Search services and jobs"></label>
+      <label class="account-filter"><small>Category</small><select id="account-category"><option value="">All categories</option></select></label>
+      <label class="account-filter"><small>Post type</small><select id="account-post-type"><option value="">All posts</option><option value="service">Services offered</option><option value="job">Job requests</option></select></label>
+      <label class="account-search-field account-location-field"><span>⌖</span><input id="account-location" type="search" placeholder="Location" aria-label="Filter by location"></label>
+      <button class="account-search-submit" type="submit">Find <span>→</span></button>
+    </form>
+    <div class="account-feed-heading"><div><span class="account-eyebrow">DISCOVER ON DLA</span><h2>Services &amp; Job Posts</h2><p id="account-feed-count">Loading the latest posts…</p></div><a href="#find-jobs" class="account-all-jobs">Explore job board →</a></div>
+    <div class="account-post-grid" id="account-post-grid" aria-live="polite"><div class="account-feed-loading">Loading services and opportunities…</div></div>
+    <button class="account-load-more" id="account-load-more" type="button" hidden>Load More <span>↓</span></button>
+    <div class="account-detail-panel" id="account-detail-panel" hidden aria-live="polite"></div>
+  </div>
+</section>
 <section class="find-jobs-page" id="find-jobs" hidden aria-labelledby="find-jobs-title">
 <div class="jobs-shell"><div class="jobs-heading"><div><span class="jobs-eyebrow">GLOBAL OPPORTUNITIES</span><h1 id="find-jobs-title">Find jobs that fit <em>your life.</em></h1><p>Explore service requests posted by people around the world.</p></div><div class="jobs-live"><span></span> Live job board</div></div>
 <form class="jobs-filter-bar" id="jobs-filter-form"><label class="jobs-search-box"><span>⌕</span><input id="jobs-keyword" type="search" placeholder="Search jobs, skills or services" aria-label="Search jobs"></label>

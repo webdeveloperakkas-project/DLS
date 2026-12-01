@@ -122,3 +122,15 @@ body{background:var(--dla-lavender);color:var(--ink)}.site-header{background:rgb
 /* DLA brand refresh: ocean blue primary, soft yellow search actions */
 :root{--green:#15A3D6;--deep:#0877A5;--soft:#F2F9FC;--line:#DCEEF5;--yellow:#F5D66B;--dla-lavender:#F2F9FC;--dla-purple:#258FC0;--dla-blue:#15A3D6}
 body{background:#F2F9FC;color:#243746}.brand-mark,.language-globe,.eyebrow,.mobile-panel-top{color:#15A3D6}.brand-copy strong{color:#0877A5}.nav-link:hover,.login-link:hover{color:#15A3D6}.mega-menu{border-color:#DCEEF5}.mini-icon{background:#E7F5FA;color:#0877A5}.signup-button,.mobile-signup-link{background:#15A3D6}.signup-button:hover{background:#0877A5}.mobile-menu-toggle span{background:#0877A5}.mobile-close{background:#E7F5FA;color:#0877A5}.mobile-language{background:#EAF6FB;color:#0877A5}
+
+/* Signed-in navigation: one account with all DLA activities. */
+.account-nav-links{display:flex;align-items:center;gap:clamp(10px,1.25vw,20px)}
+.account-nav-links[hidden],.account-mobile-links[hidden]{display:none!important}
+.site-header.is-authenticated .desktop-nav>.find-jobs-nav,
+.site-header.is-authenticated .desktop-nav>.nav-category-wrap,
+.site-header.is-authenticated .desktop-nav>a:not(.account-nav-links a){display:none}
+.site-header.is-authenticated .account-nav-links{display:flex}
+.account-mobile-links{display:flex;flex-direction:column;gap:3px;padding:10px 0}
+.account-mobile-links a{padding:11px 17px;border-radius:9px;color:var(--ink);font-weight:650}
+.account-mobile-links a:hover{background:#E7F5FA;color:#0877A5}
+@media(max-width:860px){.site-header.is-authenticated .account-nav-links{display:none!important}}
