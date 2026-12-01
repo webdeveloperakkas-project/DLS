@@ -78,8 +78,10 @@
     trigger.addEventListener("click", () => { menu.hidden = !menu.hidden; trigger.setAttribute("aria-expanded",String(!menu.hidden)); });
     document.addEventListener("click", e => { if (!e.target.closest(".nav-category-wrap")) closeDesktop(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDesktop(); setMobile(false); } });
+    const positionDesktopPanel = () => { if (!desktopToggle || !mobilePanel || !window.matchMedia("(min-width: 861px)").matches) return; const rect=desktopToggle.getBoundingClientRect(); const width=Math.min(340,window.innerWidth-32); const left=Math.max(16,Math.min(rect.left,window.innerWidth-width-16)); mobilePanel.style.left=left+"px"; mobilePanel.style.top=(rect.bottom+9)+"px"; };
     const setMobile = open => {
       if (open) {
+        positionDesktopPanel();
         mobilePanel.inert = false;
         mobilePanel.removeAttribute("inert");
         mobilePanel.setAttribute("aria-hidden","false");
@@ -90,16 +92,17 @@
         mobilePanel.setAttribute("aria-hidden","true");
       }
       mobilePanel.classList.toggle("is-open",open);
-      mobileBackdrop.classList.toggle("is-open",open);
+      mobileBackdrop.classList.toggle("is-open",open && window.matchMedia("(max-width: 860px)").matches);
       mobileToggle.setAttribute("aria-expanded",String(open));
       mobileToggle.setAttribute("aria-label",open?"Close menu":"Open menu");
       desktopToggle?.setAttribute("aria-expanded",String(open));
       desktopToggle?.setAttribute("aria-label",open?"Close account menu":"Open account menu");
-      document.body.classList.toggle("menu-open",open);
+      document.body.classList.toggle("menu-open",open && window.matchMedia("(max-width: 860px)").matches);
     };
     mobilePanel.inert = !mobilePanel.classList.contains("is-open");
     mobileToggle.addEventListener("click", () => setMobile(!mobilePanel.classList.contains("is-open")));
     desktopToggle?.addEventListener("click", () => setMobile(!mobilePanel.classList.contains("is-open")));
+    window.addEventListener("resize", () => { if (mobilePanel.classList.contains("is-open")) positionDesktopPanel(); });
     mobileClose.addEventListener("click", () => setMobile(false));
     mobileBackdrop.addEventListener("click", () => setMobile(false));
     document.addEventListener("click", event => {
