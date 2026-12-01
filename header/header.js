@@ -26,8 +26,16 @@
           const grid = mount.querySelector(".mega-grid");
           const mobileList = mount.querySelector(".mobile-category-list");
           const safe = value => String(value || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-          grid.innerHTML = categories.map(c => `<a class="mega-item" href="${safe(c.href || "#services")}"><span class="mini-icon">${safe(c.icon || "◈")}</span><span><b>${safe(c.name)}</b><small>${safe(c.description || "")}</small></span></a>`).join("");
-          mobileList.innerHTML = categories.map(c => `<a href="${safe(c.href || "#services")}">${safe(c.name)}</a>`).join("");
+          // Prevent duplicate header entries when CMS rows contain the same category name.
+          const seenCategoryNames = new Set();
+          const uniqueCategories = categories.filter(category => {
+            const key = String(category.name || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase();
+            if (!key || seenCategoryNames.has(key)) return false;
+            seenCategoryNames.add(key);
+            return true;
+          });
+          grid.innerHTML = uniqueCategories.map(c => `<a class="mega-item" href="${safe(c.href || "#services")}"><span class="mini-icon">${safe(c.icon || "◈")}</span><span><b>${safe(c.name)}</b><small>${safe(c.description || "")}</small></span></a>`).join("");
+          mobileList.innerHTML = uniqueCategories.map(c => `<a href="${safe(c.href || "#services")}">${safe(c.name)}</a>`).join("");
         }
         if (languages?.length) {
           if (mobileLanguage) {
