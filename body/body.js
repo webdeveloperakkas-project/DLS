@@ -38,35 +38,99 @@
 
     const servicePage=mount.querySelector("#offer-service");
     const myServicesPage=mount.querySelector("#my-services");
-    let editingServiceId=null;
+    let editingServiceId=null,existingServiceImages=[];
     const serviceForm=mount.querySelector("#dla-service-form");
     const serviceStatus=mount.querySelector("#dla-service-status");
-    function setServiceVisibility(route,signed){const offer=route==="offer-service"&&signed,owned=route==="my-services"&&signed;servicePage.hidden=!offer;myServicesPage.hidden=!owned;if(offer&&accountUser&&!editingServiceId)serviceForm.reset();if(owned)loadMyServices();}
+    let serviceStep=1;
+    const servicePanels=[...serviceForm.querySelectorAll("[data-service-panel]")];
+    const serviceStepButtons=[...servicePage.querySelectorAll("[data-service-step]")];
+    const imageInput=serviceForm.elements.service_images;
+    const imagePreview=mount.querySelector("#dla-service-image-preview");
+    const previewModal=mount.querySelector("#dla-service-preview-modal");
+    const previewContent=mount.querySelector("#dla-service-preview-content");
+    const selectedServiceFiles=[];
+    function showServiceStep(step){
+      serviceStep=Math.max(1,Math.min(3,Number(step)||1));
+      servicePanels.forEach(panel=>{const active=Number(panel.dataset.servicePanel)===serviceStep;panel.hidden=!active;panel.classList.toggle("is-active",active);});
+      serviceStepButtons.forEach(button=>{const active=Number(button.dataset.serviceStep)===serviceStep;button.classList.toggle("is-active",active);button.classList.toggle("is-complete",Number(button.dataset.serviceStep)<serviceStep);if(active)button.setAttribute("aria-current","step");else button.removeAttribute("aria-current");});
+      serviceStatus.textContent="";
+      servicePage.querySelector(".dla-service-shell").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    function validateServiceStep(step){
+      const panel=servicePanels.find(item=>Number(item.dataset.servicePanel)===step);
+      const fields=[...panel.querySelectorAll("input,select,textarea")].filter(field=>field.required&&!field.disabled);
+      const invalid=fields.find(field=>!field.checkValidity());
+      if(invalid){invalid.reportValidity();invalid.focus();return false;}
+      return true;
+    }
+    serviceStepButtons.forEach(button=>button.addEventListener("click",()=>{const target=Number(button.dataset.serviceStep);if(target<=serviceStep){showServiceStep(target);return;}for(let step=serviceStep;step<target;step++){if(!validateServiceStep(step))return;}showServiceStep(target);}));
+    serviceForm.querySelectorAll("[data-service-next]").forEach(button=>button.addEventListener("click",()=>{if(validateServiceStep(serviceStep))showServiceStep(Number(button.dataset.serviceNext));}));
+    serviceForm.querySelectorAll("[data-service-back]").forEach(button=>button.addEventListener("click",()=>showServiceStep(Number(button.dataset.serviceBack))));
+    function setServiceVisibility(route,signed){const offer=route==="offer-service"&&signed,owned=route==="my-services"&&signed;servicePage.hidden=!offer;myServicesPage.hidden=!owned;if(offer&&accountUser&&!editingServiceId&&!serviceForm.dataset.initialized){resetServiceForm();serviceForm.dataset.initialized="true";}if(owned)loadMyServices();}
     const countryField=serviceForm.elements.country;
     const bangladeshFields=serviceForm.querySelector(".dla-bangladesh-address");
     function updateCountryFields(){const isBD=/^bangladesh$/i.test(countryField.value.trim());bangladeshFields.hidden=!isBD;serviceForm.elements.thana_upazila.required=isBD;serviceForm.elements.post_office.required=false;}
     countryField.addEventListener("input",updateCountryFields);countryField.addEventListener("change",updateCountryFields);
-    function resetServiceForm(){editingServiceId=null;serviceForm.reset();serviceStatus.textContent="";servicePage.querySelector("#dla-service-title").textContent="Offer a Service";serviceForm.querySelector('[type="submit"]').innerHTML='Publish Service <span>→</span>';updateCountryFields();}
+    function renderServiceImagePreview(){
+      const files=[...imageInput.files].slice(0,5);
+      if(imageInput.files.length>5){serviceStatus.textContent="Please choose no more than 5 photos.";imageInput.value="";imagePreview.innerHTML="<span>No photos selected yet.</span>";return;}
+      const invalid=files.find(file=>!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024);
+      if(invalid){serviceStatus.textContent="Each photo must be JPG, PNG or WebP and no larger than 8 MB.";imageInput.value="";imagePreview.innerHTML="<span>No photos selected yet.</span>";return;}
+      imagePreview.innerHTML=files.length?files.map((file,index)=>'<figure><img src="'+URL.createObjectURL(file)+'" alt="Selected service photo '+(index+1)+'"><figcaption>'+accountSafe(file.name)+'</figcaption></figure>').join(""):"<span>No photos selected yet.</span>";
+    }
+    imageInput.addEventListener("change",renderServiceImagePreview);
+    function renderExistingServiceImages(){imagePreview.innerHTML=existingServiceImages.length?existingServiceImages.map((url,index)=>'<figure><img src="'+accountSafe(url)+'" alt="Uploaded service photo '+(index+1)+'"><figcaption>Uploaded photo</figcaption></figure>').join(""):"<span>No photos selected yet.</span>";}
+    function resetServiceForm(){editingServiceId=null;existingServiceImages=[];serviceForm.reset();serviceForm.dataset.initialized="true";serviceStatus.textContent="";servicePage.querySelector("#dla-service-title").textContent="Offer a Service";serviceForm.querySelector('[type="submit"]').innerHTML='Publish Service <span>→</span>';imagePreview.innerHTML="<span>No photos selected yet.</span>";showServiceStep(1);updateCountryFields();}
+    function openServicePreview(){
+      const fd=new FormData(serviceForm),value=name=>String(fd.get(name)||"").trim(),price=Number(value("price")||0),currency=value("currency")||"USD";
+      const photoUrls=[...existingServiceImages,...[...imageInput.files].map(file=>URL.createObjectURL(file))];
+      previewContent.innerHTML='<div class="dla-service-preview-photos">'+(photoUrls.length?photoUrls.map(url=>'<img src="'+accountSafe(url)+'" alt="Service photo">').join(""):'<div class="dla-service-preview-no-photo">Service photos will appear here</div>')+'</div><span class="dla-service-status-pill">Service preview</span><h3>'+accountSafe(value("title")||"Your service title")+'</h3><p class="dla-service-preview-category">'+accountSafe(value("category")||"Service category")+'</p><p>'+accountSafe(value("description")||"Your service description will appear here.")+'</p><dl><div><dt>Skills</dt><dd>'+accountSafe(value("skills")||"Not specified")+'</dd></div><div><dt>Experience</dt><dd>'+accountSafe(value("experience")||"Not specified")+'</dd></div><div><dt>Service type</dt><dd>'+accountSafe(serviceForm.elements.service_mode.selectedOptions[0]?.textContent||"On-site")+'</dd></div><div><dt>Location shown to customers</dt><dd>'+accountSafe([value("city"),value("state_region"),value("country")].filter(Boolean).join(", ")||"Location not completed")+'</dd></div><div><dt>Starting price</dt><dd>'+accountSafe(price>0?currency+" "+price.toLocaleString():"Price to be discussed")+' · '+accountSafe(serviceForm.elements.pricing_unit.selectedOptions[0]?.textContent||"Per job")+'</dd></div></dl><p class="dla-service-preview-private">Your full street address is private and will not appear in this public preview.</p>';
+      previewModal.hidden=false;document.body.classList.add("dla-preview-open");
+    }
+    function closeServicePreview(){previewModal.hidden=true;document.body.classList.remove("dla-preview-open");}
+    mount.querySelector("#dla-service-preview-open").addEventListener("click",openServicePreview);
+    previewModal.querySelectorAll("[data-service-preview-close]").forEach(button=>button.addEventListener("click",closeServicePreview));
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!previewModal.hidden)closeServicePreview();});
+    async function uploadServicePhotos(serviceId){
+      const files=[...imageInput.files];if(!files.length)return existingServiceImages;
+      if(!accountClient.storage)throw new Error("Image storage is unavailable. Please check the DLA storage setup.");
+      const uploaded=[];
+      for(let index=0;index<files.length;index++){
+        const file=files[index],extension=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+        const path=accountUser.id+"/services/"+serviceId+"/"+Date.now()+"-"+index+"."+extension;
+        const {error}=await accountClient.storage.from("dla-media").upload(path,file,{upsert:true,contentType:file.type});
+        if(error)throw error;
+        const {data}=accountClient.storage.from("dla-media").getPublicUrl(path);
+        uploaded.push(data.publicUrl);
+      }
+      return [...existingServiceImages,...uploaded];
+    }
     async function saveService(status){
       if(!accountUser||!accountClient){serviceStatus.textContent="Please sign in and connect your account before posting.";return;}
-      if(!serviceForm.reportValidity())return;
+      const requiredNames=status==="draft"?["title","category"]:["title","category","description","country","address_line1","city","currency"];
+      for(const name of requiredNames){const field=serviceForm.elements[name];if(field&&!field.value.trim()){const panel=field.closest("[data-service-panel]");showServiceStep(Number(panel.dataset.servicePanel));field.reportValidity();field.focus();return;}}
       const fd=new FormData(serviceForm),country=String(fd.get("country")||"").trim(),city=String(fd.get("city")||"").trim(),region=String(fd.get("state_region")||"").trim();
       const title=String(fd.get("title")||"").trim(),description=String(fd.get("description")||"").trim(),price=Number(fd.get("price")||0);
-      if(!title||!description||!country||!city||price<0){serviceStatus.textContent="Please check the required fields and price.";return;}
+      if(price<0||!Number.isFinite(price)){serviceStatus.textContent="Please enter a valid price.";showServiceStep(3);return;}
+      if(status==="active"&&!validateServiceStep(1)){showServiceStep(1);return;}
+      if(status==="active"&&!validateServiceStep(2)){showServiceStep(2);return;}
       const locationName=[city,region].filter(Boolean).join(", ");
       const payload={provider_id:accountUser.id,title,description,category:String(fd.get("category")||""),skills:String(fd.get("skills")||""),experience:String(fd.get("experience")||""),service_mode:String(fd.get("service_mode")||"onsite"),price,currency:String(fd.get("currency")||"USD"),pricing_unit:String(fd.get("pricing_unit")||"per_job"),location_name:locationName,country,status};
       const privateLocation={provider_id:accountUser.id,address_line1:String(fd.get("address_line1")||""),address_line2:String(fd.get("address_line2")||""),city,state_region:region,district_county:String(fd.get("district_county")||""),locality_village:String(fd.get("locality_village")||""),thana_upazila:String(fd.get("thana_upazila")||""),post_office:String(fd.get("post_office")||""),postal_code:String(fd.get("postal_code")||""),country};
-      const buttons=serviceForm.querySelectorAll("button");buttons.forEach(b=>b.disabled=true);serviceStatus.textContent=status==="draft"?"Saving draft…":"Publishing your service…";
+      const buttons=serviceForm.querySelectorAll("button");buttons.forEach(button=>button.disabled=true);serviceStatus.textContent=status==="draft"?"Saving draft…":"Publishing your service…";
       try{
         let saved;
         if(editingServiceId){const result=await accountClient.from("dla_services").update(payload).eq("id",editingServiceId).eq("provider_id",accountUser.id).select("id").single();if(result.error)throw result.error;saved=result.data;}
-        else{const result=await accountClient.from("dla_services").insert(payload).select("id").single();if(result.error)throw result.error;saved=result.data;}
+        else{const result=await accountClient.from("dla_services").insert(payload).select("id").single();if(result.error)throw result.error;saved=result.data;editingServiceId=saved.id;}
         const privateResult=await accountClient.from("dla_service_private_locations").upsert({service_id:saved.id,...privateLocation},{onConflict:"service_id"});
         if(privateResult.error)throw privateResult.error;
+        const photos=await uploadServicePhotos(saved.id);
+        const photoResult=await accountClient.from("dla_services").update({service_images:photos}).eq("id",saved.id).eq("provider_id",accountUser.id);
+        if(photoResult.error)throw photoResult.error;
         serviceStatus.textContent=status==="draft"?"Draft saved. You can edit it in My Services.":"Your service is now published and can appear in Find Services.";
         resetServiceForm();location.hash="my-services";
       }catch(error){serviceStatus.textContent=error.message||"Your service could not be saved. Check that the latest DLA database migration has been applied.";console.error("DLA service save failed:",error);}
-      finally{buttons.forEach(b=>b.disabled=false);}
+      finally{buttons.forEach(button=>button.disabled=false);}
     }
     serviceForm.addEventListener("submit",event=>{event.preventDefault();saveService("active");});
     serviceForm.querySelector('[data-service-save="draft"]').addEventListener("click",()=>saveService("draft"));
@@ -78,16 +142,16 @@
       if(error){list.innerHTML='<p>Could not load your services. Apply the latest DLA service database migration in Supabase.</p>';console.error(error);return;}
       mount.querySelector("#dla-my-services-count").textContent=(data.length||0)+" service post"+(data.length===1?"":"s");
       list.innerHTML=data.length?data.map(s=>'<article class="dla-owned-service"><div><span class="dla-service-status-pill is-'+accountSafe(s.status)+'">'+accountSafe(s.status)+'</span><h3>'+accountSafe(s.title)+'</h3><p>'+accountSafe(s.category)+' · '+accountSafe(s.currency)+' '+Number(s.price||0).toLocaleString()+' · '+accountSafe(s.pricing_unit||"per job")+'</p><p>'+accountSafe((s.description||"").slice(0,180))+'</p></div><div class="dla-owned-service-actions"><button type="button" data-edit-service="'+accountSafe(s.id)+'">Edit</button><button type="button" data-toggle-service="'+accountSafe(s.id)+'" data-status="'+accountSafe(s.status)+'">'+(s.status==="paused"?"Resume":"Pause")+'</button><button type="button" data-delete-service="'+accountSafe(s.id)+'">Delete</button></div></article>').join(""):'<div class="account-feed-empty"><strong>You have not posted a service yet</strong><p>Share your skills and let customers discover what you offer.</p><a href="#offer-service">Create your first service →</a></div>';
-      list.querySelectorAll("[data-edit-service]").forEach(b=>b.addEventListener("click",()=>editService(b.dataset.editService)));
-      list.querySelectorAll("[data-toggle-service]").forEach(b=>b.addEventListener("click",()=>toggleService(b.dataset.toggleService,b.dataset.status)));
-      list.querySelectorAll("[data-delete-service]").forEach(b=>b.addEventListener("click",()=>deleteService(b.dataset.deleteService)));
+      list.querySelectorAll("[data-edit-service]").forEach(button=>button.addEventListener("click",()=>editService(button.dataset.editService)));
+      list.querySelectorAll("[data-toggle-service]").forEach(button=>button.addEventListener("click",()=>toggleService(button.dataset.toggleService,button.dataset.status)));
+      list.querySelectorAll("[data-delete-service]").forEach(button=>button.addEventListener("click",()=>deleteService(button.dataset.deleteService)));
     }
     async function editService(id){
       const {data,error}=await accountClient.from("dla_services").select("*").eq("id",id).eq("provider_id",accountUser.id).single();if(error||!data)return;
       const {data:address}=await accountClient.from("dla_service_private_locations").select("*").eq("service_id",id).single();
       editingServiceId=id;location.hash="offer-service";
       Object.entries({title:data.title,description:data.description,category:data.category,skills:data.skills,experience:data.experience,service_mode:data.service_mode,price:data.price,currency:data.currency,pricing_unit:data.pricing_unit,country:address?.country||data.country,address_line1:address?.address_line1,address_line2:address?.address_line2,city:address?.city||data.location_name,state_region:address?.state_region,district_county:address?.district_county,locality_village:address?.locality_village,thana_upazila:address?.thana_upazila,post_office:address?.post_office,postal_code:address?.postal_code}).forEach(([key,value])=>{if(value!==undefined&&value!==null&&serviceForm.elements[key])serviceForm.elements[key].value=value;});
-      updateCountryFields();servicePage.querySelector("#dla-service-title").textContent="Edit Your Service";serviceForm.querySelector('[type="submit"]').innerHTML='Update & Publish <span>→</span>';
+      existingServiceImages=Array.isArray(data.service_images)?data.service_images:[];renderExistingServiceImages();updateCountryFields();servicePage.querySelector("#dla-service-title").textContent="Edit Your Service";serviceForm.querySelector('[type="submit"]').innerHTML='Update & Publish <span>→</span>';serviceForm.dataset.initialized="true";showServiceStep(1);
     }
     async function toggleService(id,current){const next=current==="paused"?"active":"paused";const {error}=await accountClient.from("dla_services").update({status:next}).eq("id",id).eq("provider_id",accountUser.id);if(error)alert(error.message);else loadMyServices();}
     async function deleteService(id){if(!confirm("Delete this service post? This cannot be undone."))return;const {error}=await accountClient.from("dla_services").delete().eq("id",id).eq("provider_id",accountUser.id);if(error)alert(error.message);else loadMyServices();}
@@ -280,6 +344,7 @@
     settingsPage.querySelector("#dla-settings-language").addEventListener("change",event=>{
       const code=event.currentTarget.value;localStorage.setItem("dla-language",code);
       window.dispatchEvent(new CustomEvent("dla:language-change",{detail:{code}}));
+      const note=settingsPage.querySelector("#dla-language-status");if(note)note.textContent="Language preference saved on this device. Interface translations appear where available.";
     });
 
     window.addEventListener("dla:auth-state",e=>setAccountState(e.detail?.user||null));
