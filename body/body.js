@@ -72,6 +72,7 @@
     mount.querySelector("#account-load-more").addEventListener("click",()=>{accountVisible+=10;renderAccountPosts();});
     function setAccountState(user){accountUser=user||null;const signed=!!user;accountHome.hidden=!signed;homePage.hidden=signed||location.hash.split("?")[0]==="#find-jobs";if(signed&&!accountPosts.length)loadAccountPosts();}
     window.addEventListener("dla:auth-state",e=>setAccountState(e.detail?.user||null));
+    if(window.DLA_CURRENT_USER)setAccountState(window.DLA_CURRENT_USER);
 
     let jobsInitialized=false,jobsMap=null,allJobs=[],jobMarkers=new Map();
     const safeText=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

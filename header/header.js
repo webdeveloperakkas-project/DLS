@@ -54,6 +54,8 @@
         }
       } catch (error) { console.warn("DLA CMS navigation data unavailable:", error); }
     }
+    mount.querySelector(".site-header")?.classList.toggle("is-authenticated",!!window.DLA_CURRENT_USER);
+    window.addEventListener("dla:auth-state",event=>mount.querySelector(".site-header")?.classList.toggle("is-authenticated",!!event.detail?.user));
     const menu = mount.querySelector(".mega-menu");
     const mobileToggle = mount.querySelector(".mobile-menu-toggle");
     const mobilePanel = mount.querySelector(".mobile-panel");

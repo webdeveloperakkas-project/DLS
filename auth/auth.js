@@ -34,6 +34,7 @@
   }
   function updateHeader(user) {
     currentUser = user || null;
+    window.DLA_CURRENT_USER = currentUser;
     document.querySelector(".site-header")?.classList.toggle("is-authenticated",!!user);
     window.dispatchEvent(new CustomEvent("dla:auth-state",{detail:{user:user||null}}));
     const desktop = document.querySelector(".header-actions");

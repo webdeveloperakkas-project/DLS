@@ -134,3 +134,11 @@ body{background:#F2F9FC;color:#243746}.brand-mark,.language-globe,.eyebrow,.mobi
 .account-mobile-links a{padding:11px 17px;border-radius:9px;color:var(--ink);font-weight:650}
 .account-mobile-links a:hover{background:#E7F5FA;color:#0877A5}
 @media(max-width:860px){.site-header.is-authenticated .account-nav-links{display:none!important}}
+
+@media(max-width:860px){
+ .site-header.is-authenticated .mobile-panel>.mobile-find-jobs-link,
+ .site-header.is-authenticated .mobile-panel>.mobile-category-trigger,
+ .site-header.is-authenticated .mobile-panel>.mobile-category-list,
+ .site-header.is-authenticated .mobile-panel>a:not(.account-mobile-links a){display:none!important}
+ .site-header.is-authenticated .account-mobile-links{display:flex}
+}
