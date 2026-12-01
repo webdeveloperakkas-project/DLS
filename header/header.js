@@ -86,6 +86,9 @@
         mobilePanel.removeAttribute("inert");
         mobilePanel.setAttribute("aria-hidden","false");
       } else {
+        mobileCatList.hidden = true;
+        mobileCat.setAttribute("aria-expanded","false");
+        mobileCat.querySelector("span").textContent = "＋";
         if (mobilePanel.contains(document.activeElement)) { if (window.matchMedia("(min-width: 861px)").matches && desktopToggle) desktopToggle.focus(); else mobileToggle.focus(); }
         mobilePanel.inert = true;
         mobilePanel.setAttribute("inert","");
@@ -110,7 +113,7 @@
       if (mobilePanel.contains(event.target) || mobileToggle.contains(event.target) || desktopToggle?.contains(event.target)) return;
       setMobile(false);
     });
-    mobileCat.addEventListener("click", () => { const open = mobileCatList.hidden; mobileCatList.hidden = !open; mobileCat.setAttribute("aria-expanded",String(open)); mobileCat.querySelector("span").textContent = "＋"; });
+    mobileCat.addEventListener("click", () => { const open = mobileCatList.hidden; mobileCatList.hidden = !open; mobileCat.setAttribute("aria-expanded",String(open)); mobileCat.querySelector("span").textContent = open ? "−" : "＋"; });
     mobilePanel.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMobile(false)));
     if (!cmsClient) mount.querySelector(".language-switch").addEventListener("click", e => { const btn=e.currentTarget; const isEn=btn.querySelector(".lang-current").textContent==="EN"; btn.querySelector(".lang-current").textContent=isEn?"BN":"EN"; btn.querySelector(".lang-other").textContent=isEn?"English":"বাংলা"; });
   }).catch(err => console.error(err));
