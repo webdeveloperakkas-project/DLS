@@ -49,6 +49,18 @@
     const previewModal=mount.querySelector("#dla-service-preview-modal");
     const previewContent=mount.querySelector("#dla-service-preview-content");
     const selectedServiceFiles=[];
+    const providerGpsButton=mount.querySelector("#dla-service-use-gps");
+    if(providerGpsButton)providerGpsButton.addEventListener("click",()=>{
+      const status=mount.querySelector("#dla-service-gps-status");
+      if(!navigator.geolocation){status.textContent="GPS is unavailable. You can still enter your service area manually.";return;}
+      providerGpsButton.disabled=true;status.textContent="Detecting your service location…";
+      navigator.geolocation.getCurrentPosition(position=>{
+        serviceForm.elements.service_latitude.value=position.coords.latitude;
+        serviceForm.elements.service_longitude.value=position.coords.longitude;
+        status.textContent="Service GPS location captured. Exact coordinates remain private.";
+        providerGpsButton.disabled=false;
+      },error=>{status.textContent=error.code==="1"?"Location permission was denied. You can still enter your area manually.":"Could not detect GPS. Please try again.";providerGpsButton.disabled=false;},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+    });
     function showServiceStep(step){
       serviceStep=Math.max(1,Math.min(3,Number(step)||1));
       servicePanels.forEach(panel=>{const active=Number(panel.dataset.servicePanel)===serviceStep;panel.hidden=!active;panel.classList.toggle("is-active",active);});
@@ -124,6 +136,11 @@
         else{const result=await accountClient.from("dla_services").insert(payload).select("id").single();if(result.error)throw result.error;saved=result.data;editingServiceId=saved.id;}
         const privateResult=await accountClient.from("dla_service_private_locations").upsert({service_id:saved.id,...privateLocation},{onConflict:"service_id"});
         if(privateResult.error)throw privateResult.error;
+        const gpsLat=Number(fd.get("service_latitude")),gpsLng=Number(fd.get("service_longitude"));
+        if(Number.isFinite(gpsLat)&&Number.isFinite(gpsLng)&&Math.abs(gpsLat)<=90&&Math.abs(gpsLng)<=180){
+          const geoResult=await accountClient.from("dla_service_geo_private").upsert({service_id:saved.id,provider_id:accountUser.id,latitude:gpsLat,longitude:gpsLng,location_source:"provider_gps",updated_at:new Date().toISOString()},{onConflict:"service_id"});
+          if(geoResult.error)throw geoResult.error;
+        }
         const photos=await uploadServicePhotos(saved.id);
         const photoResult=await accountClient.from("dla_services").update({service_images:photos}).eq("id",saved.id).eq("provider_id",accountUser.id);
         if(photoResult.error)throw photoResult.error;
@@ -158,6 +175,17 @@
 
     let accountPosts=[],accountVisible=10,accountUser=null,selectedFavoriteCategory="";
     const accountClient=cmsConfig.url&&cmsConfig.anonKey&&window.supabase?window.dlaGetClient():null;
+    let serviceCategories=[],currentSearchCoords=null,discoveryReloadTimer=null;
+    async function loadServiceCategories(){
+      if(!accountClient)return;
+      const {data,error}=await accountClient.from("dla_service_categories").select("id,name,description,icon,is_active,is_featured,sort_order").eq("is_active",true).order("sort_order",{ascending:true}).order("name",{ascending:true});
+      if(error){console.warn("DLA service categories unavailable:",error);serviceForm.elements.category.innerHTML='<option value="">Categories unavailable</option>';mount.querySelector("#account-favorite-grid").innerHTML='<p class="account-category-loading">Service categories could not be loaded.</p>';return;}
+      serviceCategories=data||[];
+      serviceForm.elements.category.innerHTML='<option value="">Choose a category</option>'+serviceCategories.map(x=>'<option value="'+accountSafe(x.name)+'">'+accountSafe(x.name)+'</option>').join("");
+      const grid=mount.querySelector("#account-favorite-grid"),featured=serviceCategories.filter(x=>x.is_featured);
+      grid.innerHTML=featured.length?featured.map(x=>'<button class="account-favorite-card" type="button" data-favorite-category="'+accountSafe(x.name)+'" aria-pressed="false"><span class="account-favorite-check" aria-hidden="true">✓</span><span class="account-favorite-icon">'+accountSafe(x.icon||"◈")+'</span><strong>'+accountSafe(x.name)+'</strong><small>'+accountSafe(x.description||"Explore nearby services")+'</small></button>').join(""):'<p class="account-category-loading">No featured service categories yet.</p>';
+      grid.querySelectorAll("[data-favorite-category]").forEach(card=>card.addEventListener("click",()=>{selectedFavoriteCategory=selectedFavoriteCategory===card.dataset.favoriteCategory?"":card.dataset.favoriteCategory;grid.querySelectorAll("[data-favorite-category]").forEach(x=>{const active=x.dataset.favoriteCategory===selectedFavoriteCategory;x.classList.toggle("is-selected",active);x.setAttribute("aria-pressed",String(active));});accountVisible=10;loadAccountPosts();}));
+    }
     const form = mount.querySelector("#service-search");
     const originalSearchParent=form.parentElement;
     const searchPlaceholder=document.createComment("DLA original hero search position");
@@ -168,10 +196,11 @@
     function renderAccountPosts(){
       const grid=mount.querySelector("#account-post-grid");if(!grid)return;
       const keyword=form.elements.service.value.trim().toLowerCase(),loc=form.elements.location.value.trim().toLowerCase();
-      const filtered=accountPosts.filter(p=>(!selectedFavoriteCategory||String(p.category||"").trim().toLowerCase()===selectedFavoriteCategory.toLowerCase())&&(!keyword||[p.title,p.description,p.category,p.location_name,p.country].join(" ").toLowerCase().includes(keyword))&&(!loc||[p.location_name,p.country].join(" ").toLowerCase().includes(loc)));
+      const filtered=accountPosts.filter(p=>(!selectedFavoriteCategory||p.kind==="service"||String(p.category||"").trim().toLowerCase()===selectedFavoriteCategory.toLowerCase())&&(!keyword||[p.title,p.description,p.category,p.location_name,p.country].join(" ").toLowerCase().includes(keyword))&&(!loc||[p.location_name,p.country].join(" ").toLowerCase().includes(loc)));
+      filtered.sort((a,b)=>{if(a.kind!==b.kind)return a.kind==="service"?-1:1;if(a.kind==="service"&&currentSearchCoords){const da=Number(a.distance_km),db=Number(b.distance_km);return (Number.isFinite(da)?da:Infinity)-(Number.isFinite(db)?db:Infinity);}return new Date(b.created_at)-new Date(a.created_at);});
       const visible=filtered.slice(0,accountVisible);
       mount.querySelector("#account-feed-count").textContent="Showing "+visible.length+" of "+filtered.length+" matching posts"+(selectedFavoriteCategory?" in "+selectedFavoriteCategory:"");
-      grid.innerHTML=visible.length?visible.map(p=>'<button class="account-post-card" type="button" data-account-post="'+accountSafe(p.id)+'" data-account-kind="'+p.kind+'"><div class="account-post-top"><span class="account-post-type '+(p.kind==="service"?"is-service":"is-job")+'">'+(p.kind==="service"?"Service Offered":"Job Request")+'</span><span class="account-post-date">'+accountSafe(p.dateLabel)+'</span></div><h3>'+accountSafe(p.title)+'</h3><p class="account-post-description">'+accountSafe((p.description||"").slice(0,150))+(String(p.description||"").length>150?"…":"")+'</p><div class="account-post-meta"><span>⌖ '+accountSafe([p.location_name,p.country].filter(Boolean).join(", ")||"Location not specified")+'</span>'+(p.priceLabel?'<b>'+accountSafe(p.priceLabel)+'</b>':"")+'</div><span class="account-post-link">View details <b>→</b></span></button>').join(""):'<div class="account-feed-empty"><strong>No matching posts found</strong><p>Try another keyword or filter to discover more on DLA.</p></div>';
+      grid.innerHTML=visible.length?visible.map(p=>'<button class="account-post-card" type="button" data-account-post="'+accountSafe(p.id)+'" data-account-kind="'+p.kind+'"><div class="account-post-top"><span class="account-post-type '+(p.kind==="service"?"is-service":"is-job")+'">'+(p.kind==="service"?"Service Offered":"Job Request")+'</span><span class="account-post-date">'+accountSafe(p.dateLabel)+'</span></div><h3>'+accountSafe(p.title)+'</h3><p class="account-post-description">'+accountSafe((p.description||"").slice(0,150))+(String(p.description||"").length>150?"…":"")+'</p><div class="account-post-meta"><span>⌖ '+accountSafe([p.location_name,p.country].filter(Boolean).join(", ")||"Location not specified")+(p.kind==="service"&&p.distance_km!==null&&p.distance_km!==undefined?' · '+Number(p.distance_km).toFixed(1)+' km away':'')+'</span>'+(p.priceLabel?'<b>'+accountSafe(p.priceLabel)+'</b>':"")+'</div><span class="account-post-link">View details <b>→</b></span></button>').join(""):'<div class="account-feed-empty"><strong>No matching posts found</strong><p>Try another keyword or filter to discover more on DLA.</p></div>';
       grid.querySelectorAll("[data-account-post]").forEach(card=>card.addEventListener("click",()=>showAccountDetail(card.dataset.accountPost,card.dataset.accountKind)));
       const more=mount.querySelector("#account-load-more");more.hidden=filtered.length<=accountVisible;
     }
@@ -184,27 +213,20 @@
     }
     async function loadAccountPosts(){
       const grid=mount.querySelector("#account-post-grid");if(!accountClient){grid.innerHTML='<div class="account-feed-empty"><strong>Connect Supabase to load posts</strong><p>Published services and job requests will appear here once the database is connected.</p></div>';mount.querySelector("#account-feed-count").textContent="Post feed unavailable";return;}
+      const keyword=form.elements.service.value.trim();
       const [jobs,services]=await Promise.all([
         accountClient.from("dla_jobs").select("id,title,description,category,budget,currency,location_name,country,created_at").eq("status","open").order("created_at",{ascending:false}).limit(500),
-        accountClient.from("dla_services").select("id,title,description,category,price,currency,location_name,country,created_at").eq("status","active").order("created_at",{ascending:false}).limit(500)
+        accountClient.rpc("dla_find_nearby_services",{p_lat:currentSearchCoords?.latitude??null,p_lng:currentSearchCoords?.longitude??null,p_category:selectedFavoriteCategory||null,p_keyword:keyword||null,p_limit:500})
       ]);
-      accountPosts=(jobs.data||[]).map(p=>({...p,kind:"job",dateLabel:p.created_at?new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric"}).format(new Date(p.created_at)):"Recently posted",priceLabel:p.budget?new Intl.NumberFormat(undefined,{style:"currency",currency:p.currency||"USD",maximumFractionDigits:0}).format(Number(p.budget)):""})).concat((services.data||[]).map(p=>({...p,kind:"service",dateLabel:p.created_at?new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric"}).format(new Date(p.created_at)):"Recently posted",priceLabel:p.price?new Intl.NumberFormat(undefined,{style:"currency",currency:p.currency||"USD",maximumFractionDigits:0}).format(Number(p.price)):""}))).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+      const jobPosts=(jobs.data||[]).map(p=>({...p,kind:"job",dateLabel:p.created_at?new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric"}).format(new Date(p.created_at)):"Recently posted",priceLabel:p.budget?new Intl.NumberFormat(undefined,{style:"currency",currency:p.currency||"USD",maximumFractionDigits:0}).format(Number(p.budget)):""}));
+      const servicePosts=(services.data||[]).map(p=>({...p,kind:"service",dateLabel:p.created_at?new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short",year:"numeric"}).format(new Date(p.created_at)):"Recently posted",priceLabel:p.price?new Intl.NumberFormat(undefined,{style:"currency",currency:p.currency||"USD",maximumFractionDigits:0}).format(Number(p.price)):""}));
+      accountPosts=[...servicePosts,...jobPosts];
       if(jobs.error)console.warn("DLA job posts unavailable:",jobs.error.message);
-      if(services.error)console.warn("DLA service posts unavailable. Apply the updated schema to enable service cards:",services.error.message);
+      if(services.error)console.warn("Nearby service discovery unavailable. Apply the Find Services GPS migration:",services.error.message);
       renderAccountPosts();
     }
     mount.querySelector("#account-load-more").addEventListener("click",()=>{accountVisible+=10;renderAccountPosts();});
-    mount.querySelectorAll("[data-favorite-category]").forEach(card=>card.addEventListener("click",()=>{
-      const category=card.dataset.favoriteCategory||"";
-      selectedFavoriteCategory=selectedFavoriteCategory===category?"":category;
-      mount.querySelectorAll("[data-favorite-category]").forEach(item=>{
-        const active=item.dataset.favoriteCategory===selectedFavoriteCategory;
-        item.classList.toggle("is-selected",active);
-        item.setAttribute("aria-pressed",String(active));
-      });
-      accountVisible=10;
-      renderAccountPosts();
-    }));
+    loadServiceCategories().then(()=>loadAccountPosts()).catch(error=>console.warn("Could not initialize Find Services:",error));
     function updateAccountWelcome(user){
       const heading=mount.querySelector("#account-welcome-title");
       if(!heading)return;
@@ -384,8 +406,8 @@
       allJobs=data||[];drawJobs();if(jobsMap){const pts=allJobs.filter(j=>j.latitude!==null&&j.latitude!==undefined&&j.longitude!==null&&j.longitude!==undefined);if(pts.length)jobsMap.fitBounds(L.latLngBounds(pts.map(j=>[Number(j.latitude),Number(j.longitude)])).pad(.18),{maxZoom:5});}
     }
 
-    form.addEventListener("submit",e=>{e.preventDefault();accountVisible=10;renderAccountPosts();});
-    form.elements.service.addEventListener("input",()=>{accountVisible=10;renderAccountPosts();});
+    form.addEventListener("submit",e=>{e.preventDefault();accountVisible=10;loadAccountPosts();});
+    form.elements.service.addEventListener("input",()=>{accountVisible=10;clearTimeout(discoveryReloadTimer);discoveryReloadTimer=setTimeout(loadAccountPosts,300);});
     form.elements.location.addEventListener("input",()=>{accountVisible=10;renderAccountPosts();});
     const serviceInput = form.elements.service;
     const locationInput = form.elements.location;
@@ -429,6 +451,7 @@
       feedback.textContent = "Finding your current location…";
       navigator.geolocation.getCurrentPosition(async position => {
         const { latitude, longitude } = position.coords;
+        currentSearchCoords={latitude,longitude};
         try {
           const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`);
           if (!response.ok) throw new Error("Address lookup failed");
@@ -438,12 +461,14 @@
           locationInput.value = area || data.display_name || `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
           locationInput.setAttribute("readonly", "");
           changeLocation.textContent = "Change";
-          feedback.textContent = "Your current location has been detected. Select Change to edit it.";
+          feedback.textContent = "Your current location has been detected. Nearby services are now ranked by distance.";
+          loadAccountPosts();
         } catch {
           locationInput.value = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
           locationInput.setAttribute("readonly", "");
           changeLocation.textContent = "Change";
-          feedback.textContent = "Location detected. Select Change to edit it.";
+          feedback.textContent = "Location detected. Nearby services are now ranked by distance.";
+          loadAccountPosts();
         }
       }, error => {
         feedback.textContent = error.code === 1 ? "Location permission was not allowed. Please enter your area manually." : "We couldn't detect your location. Please enter your area manually.";
@@ -452,13 +477,8 @@
 
     form.addEventListener("submit", event => {
       event.preventDefault();
-      const service = serviceInput.value.trim();
-      const location = locationInput.value.trim();
-      const query = new URLSearchParams();
-      if (service) query.set("service", service);
-      if (location) query.set("location", location);
-      const suffix = query.toString();
-      window.location.hash = suffix ? "search?" + suffix : "services";
+      accountVisible=10;
+      loadAccountPosts();
     });
   }).catch(err => { mount.innerHTML = '<div class="load-error">We could not load this page. Please refresh and try again.</div>'; console.error(err); });
 })();
