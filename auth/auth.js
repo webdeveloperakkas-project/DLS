@@ -35,12 +35,10 @@
   function updateHeader(user) {
     currentUser = user || null;
     window.DLA_CURRENT_USER = currentUser;
-    document.querySelector(".site-header")?.classList.toggle("is-authenticated",!!user);
-    window.dispatchEvent(new CustomEvent("dla:auth-state",{detail:{user:user||null}}));
-    const desktop = document.querySelector(".header-actions");
-    const mobileTop = document.querySelector(".mobile-header-auth");
-    if (desktop) { const lang=desktop.querySelector(".language-switch"); desktop.innerHTML=""; if(lang)desktop.append(lang); }
-    if (mobileTop) mobileTop.innerHTML="";
+    document.querySelector(".site-header")?.classList.toggle("is-authenticated",!!currentUser);
+    // Keep the original logged-out header controls in the DOM.
+    // CSS swaps Log in / Sign up for the signed-in account tools without rebuilding the header.
+    window.dispatchEvent(new CustomEvent("dla:auth-state",{detail:{user:currentUser}}));
   }
   async function submitAuth(event, mode) {
     event.preventDefault();
