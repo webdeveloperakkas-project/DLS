@@ -558,3 +558,41 @@ body{background:#F2F9FC;color:#243746}.hero-section{background:radial-gradient(e
 @media(prefers-reduced-motion:reduce){.dla-profile-panel,.dla-profile-tab{animation:none;transition:none}}
 
 .dla-profile-two-col>label{display:flex;flex-direction:column;gap:8px;color:#354D5B;font-size:11px;font-weight:750}
+
+
+/* DLA Settings page */
+.dla-settings-page[hidden]{display:none!important}
+.dla-settings-page{min-height:calc(100vh - 82px);padding:36px 24px 76px;background:linear-gradient(180deg,#F2F9FC 0%,#fff 360px)}
+.dla-settings-shell{max-width:900px;margin:0 auto}
+.dla-settings-intro{margin-bottom:24px}
+.dla-settings-back{display:inline-flex;margin-bottom:20px;color:#0877A5;font-size:12px;font-weight:750}
+.dla-settings-intro h1{margin:8px 0;color:#243746;font-size:clamp(28px,4vw,38px);letter-spacing:-1.2px}
+.dla-settings-intro p{margin:0;color:#71818A;font-size:13px;line-height:1.65}
+.dla-settings-card{padding:25px;margin:0 0 16px;border:1px solid #DCEEF5;border-radius:18px;background:#fff;box-shadow:0 10px 28px rgba(24,70,92,.055)}
+.dla-settings-card-heading{display:flex;align-items:center;gap:13px;padding-bottom:18px;margin-bottom:19px;border-bottom:1px solid #EAF1F4}
+.dla-settings-card-heading>span{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#EAF6FB;color:#0877A5;font-size:21px}
+.dla-settings-card-heading h2{margin:0 0 5px;color:#243746;font-size:17px}
+.dla-settings-card-heading p{margin:0;color:#71818A;font-size:11px}
+.dla-settings-account-email,.dla-password-form>label,.dla-settings-language{display:flex;flex-direction:column;gap:7px;color:#354D5B;font-size:11px;font-weight:750}
+.dla-settings-account-email{max-width:460px;margin-bottom:17px}
+.dla-settings-account-email input,.dla-password-form input,.dla-settings-language select{width:100%;height:45px;padding:0 12px;border:1px solid #DCE8EE;border-radius:10px;background:#FBFDFE;color:#243746;font:500 12px "DM Sans","Hind Siliguri",sans-serif}
+.dla-settings-account-email input[readonly]{background:#F3F7F9;color:#71818A}
+.dla-password-form{display:grid;grid-template-columns:1fr 1fr;gap:13px;max-width:700px}
+.dla-settings-save{align-self:end;min-height:45px;padding:0 16px;border:0;border-radius:10px;background:#0877A5;color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+.dla-settings-save:hover{background:#075F85}.dla-settings-save:disabled{opacity:.6;cursor:wait}
+.dla-settings-status{grid-column:1/-1;margin:0;color:#0877A5;font-size:11px;line-height:1.5}
+.dla-settings-profile-link{display:inline-flex;margin-top:17px;color:#0877A5;font-size:11px;font-weight:750}
+.dla-notification-options{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+.dla-notification-option{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:70px;padding:12px 0;border-bottom:1px solid #EDF2F4;cursor:pointer}
+.dla-notification-option>span{display:flex;flex-direction:column;gap:5px}
+.dla-notification-option strong{color:#354D5B;font-size:11px}
+.dla-notification-option small{color:#81919A;font-size:10px;line-height:1.4}
+.dla-notification-option input{position:absolute;opacity:0;width:1px;height:1px}
+.dla-notification-option i{position:relative;flex:0 0 38px;width:38px;height:22px;border-radius:20px;background:#D7E1E6;transition:background .2s}
+.dla-notification-option i:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0002;transition:transform .2s}
+.dla-notification-option input:checked+i{background:#15A3D6}
+.dla-notification-option input:checked+i:after{transform:translateX(16px)}
+.dla-notification-option input:focus-visible+i{outline:3px solid #15A3D655;outline-offset:3px}
+.dla-settings-note{margin:14px 0 0;color:#81919A;font-size:10px;line-height:1.5}
+.dla-settings-language{max-width:320px}
+@media(max-width:650px){.dla-settings-page{padding:25px 14px 52px}.dla-settings-card{padding:19px 15px;border-radius:15px}.dla-password-form,.dla-notification-options{grid-template-columns:1fr}.dla-settings-save{min-height:44px}.dla-settings-intro h1{font-size:30px}}
