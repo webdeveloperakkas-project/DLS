@@ -97,7 +97,7 @@
     if(!home)return;
     initialized=true;homeMarkup=main.innerHTML;
     if(config.url&&config.anonKey&&window.supabase){
-      db=window.supabase.createClient(config.url,config.anonKey,{auth:{storageKey:"dla-user-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+      db=window.dlaGetClient();
       db.auth.getSession().then(({data})=>updateHeader(data.session?.user||null)).catch(()=>{});
       db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"||event==="SIGNED_OUT"||event==="TOKEN_REFRESHED")updateHeader(session?.user||null);});
     }

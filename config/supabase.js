@@ -1,10 +1,20 @@
-/* Add your Supabase project URL and publishable (anon) key here. Never put service_role keys in frontend code. */
+/* One shared browser Supabase client for the public DLA site. Keep the project on Supabase Free unless the owner explicitly changes the plan. */
 window.DLA_SUPABASE_CONFIG = Object.freeze({
   url: "https://uzfmvslckikdwlxfsoqm.supabase.co",
   anonKey: "sb_publishable_Mq7p9tQgUH0Moy9w32weaA_yp5FcmNE"
 });
 window.dlaSupabaseReady = Boolean(window.DLA_SUPABASE_CONFIG.url && window.DLA_SUPABASE_CONFIG.anonKey && window.supabase);
-window.dlaCreateClient = function () {
+let dlaSharedClient = null;
+window.dlaGetClient = function () {
   if (!window.dlaSupabaseReady) return null;
-  return window.supabase.createClient(window.DLA_SUPABASE_CONFIG.url, window.DLA_SUPABASE_CONFIG.anonKey);
+  if (!dlaSharedClient) {
+    dlaSharedClient = window.supabase.createClient(
+      window.DLA_SUPABASE_CONFIG.url,
+      window.DLA_SUPABASE_CONFIG.anonKey,
+      { auth: { storageKey: "dla-user-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+    );
+  }
+  return dlaSharedClient;
 };
+/* Backward-compatible alias for any existing public-page code. */
+window.dlaCreateClient = window.dlaGetClient;

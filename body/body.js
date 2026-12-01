@@ -13,7 +13,7 @@
     const cmsConfig = window.DLA_SUPABASE_CONFIG || {};
     if (cmsConfig.url && cmsConfig.anonKey && window.supabase) {
       try {
-        const client = window.supabase.createClient(cmsConfig.url, cmsConfig.anonKey);
+        const client = window.dlaGetClient();
         const { data: managedMedia } = await client.from("dla_media").select("slot,public_url");
         const cssSlots = { "hero-cover": "--dla-hero-image", "hero-post-service": "--dla-post-image", "hero-book-service": "--dla-book-image", "hero-book-assistant": "--dla-assistant-image" };
         (managedMedia || []).forEach(item => {
@@ -34,7 +34,13 @@
     const homePage = mount.querySelector(".home-page");
     const accountHome=mount.querySelector("#account-home");
     let accountPosts=[],accountVisible=10,accountUser=null;
-    const accountClient=cmsConfig.url&&cmsConfig.anonKey&&window.supabase?window.supabase.createClient(cmsConfig.url,cmsConfig.anonKey):null;
+    const accountClient=cmsConfig.url&&cmsConfig.anonKey&&window.supabase?window.dlaGetClient():null;
+    const form = mount.querySelector("#service-search");
+    const originalSearchParent=form.parentElement;
+    const searchPlaceholder=document.createComment("DLA original hero search position");
+    originalSearchParent.insertBefore(searchPlaceholder,form);
+    const accountSearchSlot=mount.querySelector("#account-search-slot");
+    function moveSearchForAccount(signed){if(signed){accountSearchSlot.appendChild(form);form.classList.add("account-search-mode");}else{searchPlaceholder.parentNode?.insertBefore(form,searchPlaceholder.nextSibling);form.classList.remove("account-search-mode");}}
     const accountSafe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     function renderAccountPosts(){
       const grid=mount.querySelector("#account-post-grid");if(!grid)return;
@@ -64,9 +70,6 @@
       if(services.error)console.warn("DLA service posts unavailable. Apply the updated schema to enable service cards:",services.error.message);
       renderAccountPosts();
     }
-    form.addEventListener("submit",e=>{e.preventDefault();accountVisible=10;renderAccountPosts();});
-    form.elements.service.addEventListener("input",()=>{accountVisible=10;renderAccountPosts();});
-    form.elements.location.addEventListener("input",()=>{accountVisible=10;renderAccountPosts();});
     mount.querySelector("#account-load-more").addEventListener("click",()=>{accountVisible+=10;renderAccountPosts();});
     function setAccountState(user){accountUser=user||null;const signed=!!user;accountHome.hidden=!signed;homePage.hidden=signed||location.hash.split("?")[0]==="#find-jobs";moveSearchForAccount(signed);if(signed&&!accountPosts.length)loadAccountPosts();}
     window.addEventListener("dla:auth-state",e=>setAccountState(e.detail?.user||null));
@@ -78,7 +81,7 @@
     window.addEventListener("hashchange",showRoute);showRoute();
     async function initJobs(){
       const list=mount.querySelector("#jobs-list"),count=mount.querySelector("#jobs-result-count"),mapCount=mount.querySelector("#jobs-map-total");
-      const client=cmsConfig.url&&cmsConfig.anonKey&&window.supabase?window.supabase.createClient(cmsConfig.url,cmsConfig.anonKey):null;
+      const client=cmsConfig.url&&cmsConfig.anonKey&&window.supabase?window.dlaGetClient():null;
       const mapElement=mount.querySelector("#jobs-world-map");
       if(window.L&&mapElement){jobsMap=L.map(mapElement,{worldCopyJump:true,scrollWheelZoom:false}).setView([22,10],2);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',maxZoom:18}).addTo(jobsMap);}
       const money=j=>j.currency?new Intl.NumberFormat(undefined,{style:"currency",currency:j.currency,maximumFractionDigits:0}).format(Number(j.budget)||0):((Number(j.budget)||0).toLocaleString()+" "+(j.currency_code||""));
@@ -103,12 +106,9 @@
       allJobs=data||[];drawJobs();if(jobsMap){const pts=allJobs.filter(j=>j.latitude!==null&&j.latitude!==undefined&&j.longitude!==null&&j.longitude!==undefined);if(pts.length)jobsMap.fitBounds(L.latLngBounds(pts.map(j=>[Number(j.latitude),Number(j.longitude)])).pad(.18),{maxZoom:5});}
     }
 
-    const form = mount.querySelector("#service-search");
-    const originalSearchParent=form.parentElement;
-    const searchPlaceholder=document.createComment("DLA original hero search position");
-    originalSearchParent.insertBefore(searchPlaceholder,form);
-    const accountSearchSlot=mount.querySelector("#account-search-slot");
-    function moveSearchForAccount(signed){if(signed){accountSearchSlot.appendChild(form);form.classList.add("account-search-mode");}else{searchPlaceholder.parentNode?.insertBefore(form,searchPlaceholder.nextSibling);form.classList.remove("account-search-mode");}}
+    form.addEventListener("submit",e=>{e.preventDefault();accountVisible=10;renderAccountPosts();});
+    form.elements.service.addEventListener("input",()=>{accountVisible=10;renderAccountPosts();});
+    form.elements.location.addEventListener("input",()=>{accountVisible=10;renderAccountPosts();});
     const serviceInput = form.elements.service;
     const locationInput = form.elements.location;
     const feedback = form.querySelector(".location-feedback");

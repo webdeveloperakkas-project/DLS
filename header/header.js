@@ -16,7 +16,7 @@
     let cmsClient = null;
     const safe = value => { const node = document.createElement('span'); node.textContent = String(value || ''); return node.innerHTML; };
     if (config.url && config.anonKey && window.supabase) {
-      cmsClient = window.supabase.createClient(config.url, config.anonKey);
+      cmsClient = window.dlaGetClient();
       try {
         const [{ data: categories }, { data: languages }] = await Promise.all([
           cmsClient.from("dla_categories").select("name,description,icon,href").eq("is_active", true).order("sort_order"),
@@ -55,15 +55,15 @@
       } catch (error) { console.warn("DLA CMS navigation data unavailable:", error); }
     }
     mount.querySelector(".site-header")?.classList.toggle("is-authenticated",!!window.DLA_CURRENT_USER);
+    const profileMenu=mount.querySelector(".profile-menu");
+    const profileTrigger=mount.querySelector(".profile-menu-trigger");
     function updateProfile(user){const signed=!!user;profileMenu.hidden=!signed;if(!signed)return;const avatar=user.user_metadata?.avatar_url||user.user_metadata?.picture||"";const img=profileMenu.querySelector(".profile-avatar"),fallback=profileMenu.querySelector(".profile-avatar-fallback");img.hidden=!avatar;img.src=avatar;fallback.hidden=!!avatar;profileMenu.querySelector(".profile-user-name").textContent=user.user_metadata?.full_name||user.email?.split("@")[0]||"My Account";profileMenu.querySelector(".profile-user-email").textContent=user.email||"";}
     updateProfile(window.DLA_CURRENT_USER);
     window.addEventListener("dla:auth-state",event=>updateProfile(event.detail?.user||null));
     window.addEventListener("dla:auth-state",event=>mount.querySelector(".site-header")?.classList.toggle("is-authenticated",!!event.detail?.user));
-    const profileMenu=mount.querySelector(".profile-menu");
-    const profileTrigger=mount.querySelector(".profile-menu-trigger");
     profileTrigger?.addEventListener("click",()=>{const open=profileTrigger.getAttribute("aria-expanded")!=="true";profileTrigger.setAttribute("aria-expanded",String(open));mount.querySelector(".profile-dropdown").hidden=!open;});
     document.addEventListener("click",event=>{if(profileMenu&&!profileMenu.contains(event.target)){profileMenu.querySelector(".profile-dropdown").hidden=true;profileTrigger?.setAttribute("aria-expanded","false");}});
-    mount.addEventListener("click",async event=>{const logout=event.target.closest("[data-dla-logout]");if(!logout)return;const cfg=window.DLA_SUPABASE_CONFIG||{};if(!cfg.url||!cfg.anonKey||!window.supabase)return;const client=window.supabase.createClient(cfg.url,cfg.anonKey,{auth:{storageKey:"dla-user-auth-v1"}});const {error}=await client.auth.signOut();if(error)alert(error.message);else{window.DLA_CURRENT_USER=null;window.dispatchEvent(new CustomEvent("dla:auth-state",{detail:{user:null}}));location.hash="";}});
+    mount.addEventListener("click",async event=>{const logout=event.target.closest("[data-dla-logout]");if(!logout)return;const cfg=window.DLA_SUPABASE_CONFIG||{};if(!cfg.url||!cfg.anonKey||!window.supabase)return;const client=window.dlaGetClient();const {error}=await client.auth.signOut();if(error)alert(error.message);else{window.DLA_CURRENT_USER=null;window.dispatchEvent(new CustomEvent("dla:auth-state",{detail:{user:null}}));location.hash="";}});
     const menu = mount.querySelector(".mega-menu");
     const mobileToggle = mount.querySelector(".mobile-menu-toggle");
     const mobilePanel = mount.querySelector(".mobile-panel");
