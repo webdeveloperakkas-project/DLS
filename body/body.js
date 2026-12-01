@@ -127,7 +127,7 @@
         const photos=await uploadServicePhotos(saved.id);
         const photoResult=await accountClient.from("dla_services").update({service_images:photos}).eq("id",saved.id).eq("provider_id",accountUser.id);
         if(photoResult.error)throw photoResult.error;
-        serviceStatus.textContent=status==="draft"?"Draft saved. You can edit it in My Services.":"Your service is now published and can appear in Find Services.";
+        serviceStatus.textContent=status==="draft"?"Draft saved. You can edit it in My Services.":"Your service has been submitted for review. It will appear in Find Services after admin approval.";
         resetServiceForm();location.hash="my-services";
       }catch(error){serviceStatus.textContent=error.message||"Your service could not be saved. Check that the latest DLA database migration has been applied.";console.error("DLA service save failed:",error);}
       finally{buttons.forEach(button=>button.disabled=false);}
