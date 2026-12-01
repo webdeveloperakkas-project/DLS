@@ -1,3 +1,4 @@
+
 (() => {
   const mount = document.getElementById("main-content");
   if (!mount) return;
