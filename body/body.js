@@ -245,6 +245,8 @@
         const {data,error}=await accountClient.auth.updateUser(update);
         if(error)throw error;
         accountUser=data.user||accountUser;window.DLA_CURRENT_USER=accountUser;
+        const profileSync=await accountClient.from("dla_profiles").update({first_name:first,last_name:last,full_name:[first,last].filter(Boolean).join(" "),phone,country:String(accountUser.user_metadata?.country||""),language_code:localStorage.getItem("dla-language")||"en",updated_at:new Date().toISOString()}).eq("user_id",accountUser.id);
+        if(profileSync.error)throw profileSync.error;
         window.dispatchEvent(new CustomEvent("dla:auth-state",{detail:{user:accountUser}}));
         setProfileStatus("dla-personal-status",emailChanged?"Profile details saved. Check your new email address to confirm the email change.":"Your personal details have been saved.");
       }catch(error){setProfileStatus("dla-personal-status",error.message||"Could not save your details.",true);}
@@ -343,6 +345,7 @@
     });
     settingsPage.querySelector("#dla-settings-language").addEventListener("change",event=>{
       const code=event.currentTarget.value;localStorage.setItem("dla-language",code);
+      if(accountClient&&accountUser)accountClient.from("dla_profiles").update({language_code:code,updated_at:new Date().toISOString()}).eq("user_id",accountUser.id).then(({error})=>{if(error)console.warn("Could not sync profile language:",error);});
       window.dispatchEvent(new CustomEvent("dla:language-change",{detail:{code}}));
       const note=settingsPage.querySelector("#dla-language-status");if(note)note.textContent="Language preference saved on this device. Interface translations appear where available.";
     });
