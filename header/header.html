@@ -8,7 +8,7 @@
       <span class="brand-copy"><strong>DLA</strong><small>DAILY LIFE ASSISTANT</small></span>
     </a>
     <nav class="desktop-nav" aria-label="Main navigation">
-      <a class="nav-link find-jobs-nav" href="#find-jobs">Find Jobs</a>
+      <a class="nav-link find-services-nav" href="#services" data-dla-find-services>Find Services</a>
       <div class="nav-category-wrap">
         <button class="nav-link category-trigger" type="button" aria-expanded="false" aria-controls="category-menu">Categories <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
         <div class="mega-menu" id="category-menu" hidden>
@@ -35,7 +35,7 @@
     </div>
     <div class="account-header-tools" hidden>
       <a class="notification-menu-trigger" href="#notifications" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="notification-indicator" hidden></span></a>
-      <div class="profile-menu"><button class="profile-menu-trigger" type="button" aria-expanded="false" aria-label="Open profile menu"><img class="profile-avatar" alt="" hidden><span class="profile-avatar-fallback" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" fill="currentColor"/></svg></span></button><div class="profile-dropdown" hidden><div class="profile-dropdown-user"><strong class="profile-user-name">My Account</strong><small class="profile-user-email"></small></div><a href="#my-profile">Personal Information</a><a href="#account-settings">Settings</a><button class="profile-logout" type="button" data-dla-logout>Log Out</button></div></div>
+      <div class="profile-menu"><button class="profile-menu-trigger" type="button" aria-expanded="false" aria-label="Open profile menu"><img class="profile-avatar" alt="" hidden><span class="profile-avatar-fallback" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" fill="currentColor"/></svg></span></button><div class="profile-dropdown" hidden><div class="profile-dropdown-user"><strong class="profile-user-name">My Account</strong><small class="profile-user-email"></small></div><a href="#my-profile">Personal Profile</a><a href="#account-settings">Settings</a><button class="profile-logout" type="button" data-dla-logout>Log Out</button></div></div>
     </div>
     <div class="mobile-header-actions">
       <label class="mobile-language-wrap" aria-label="Choose language">
@@ -50,14 +50,9 @@
   <button class="mobile-panel-backdrop" type="button" aria-label="Close menu"></button>
   <div class="mobile-panel" aria-hidden="true">
     <div class="mobile-panel-top"><span>Menu</span><button class="mobile-close" type="button" aria-label="Close menu">×</button></div>
-    <a class="mobile-find-jobs-link" href="#find-jobs">Find Jobs</a>
-    <button class="mobile-category-trigger" type="button" aria-expanded="false" aria-controls="mobile-category-list">Categories <span aria-hidden="true">＋</span></button>
-    <div class="mobile-category-list" id="mobile-category-list" hidden>
-      <a href="#services">Home & Repairs</a><a href="#services">Elderly & Family Care</a><a href="#services">Shopping & Errands</a><a href="#services">Personal Assistant</a><a href="#services">Companion Support</a><a href="#services">Daily Life Assistance</a>
-    </div>
-    <a href="#how-it-works">How it works</a><a href="#providers">Become a provider</a><a href="#about">About DLA</a>
+    <a class="mobile-find-jobs-link" href="#services" data-dla-find-services>Find Services</a>
     <div class="mobile-panel-actions"><a href="#login">Log in</a><a class="signup-button" href="#signup">Sign up ↗</a></div>
-    <div class="account-mobile-links" hidden><a href="#account-home">Find Services</a><a href="#post-job">Post a Job</a><a href="#offer-service">Offer a Service</a><a href="#my-bookings">My Bookings</a><a href="#my-profile">Personal Profile</a><a href="#account-settings">Account Settings</a><button class="profile-logout" type="button" data-dla-logout>Log Out</button></div>
+    <div class="account-mobile-links" hidden><a href="#post-job">Post a Request</a><a href="#offer-service">Offer a Service</a><a href="#my-bookings">My Bookings</a><button class="profile-logout" type="button" data-dla-logout>Log Out</button></div>
     <button class="mobile-language" type="button">◎ English / বাংলা</button>
   </div>
 </header>
