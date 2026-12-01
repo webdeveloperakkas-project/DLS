@@ -99,6 +99,46 @@
     <p class="dla-profile-security-note"><span>◇</span> Your personal and verification information is handled separately from public DLA service posts.</p>
   </div>
 </section>
+
+<section class="dla-settings-page" id="account-settings" hidden aria-labelledby="dla-settings-title">
+  <div class="dla-settings-shell">
+    <div class="dla-settings-intro">
+      <a class="dla-settings-back" href="#account-home">← Back to dashboard</a>
+      <span class="account-eyebrow">YOUR DLA PREFERENCES</span>
+      <h1 id="dla-settings-title">Settings</h1>
+      <p>Manage your account, notifications and language preferences.</p>
+    </div>
+    <section class="dla-settings-card" aria-labelledby="dla-account-settings-heading">
+      <div class="dla-settings-card-heading"><span>⚙</span><div><h2 id="dla-account-settings-heading">Account Settings</h2><p>Manage your sign-in details and account access.</p></div></div>
+      <div class="dla-settings-account-email"><label for="dla-settings-email">Account email</label><input id="dla-settings-email" type="email" readonly aria-readonly="true"></div>
+      <form id="dla-password-form" class="dla-password-form">
+        <label>New password<input name="new_password" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required></label>
+        <label>Confirm new password<input name="confirm_password" type="password" minlength="8" autocomplete="new-password" placeholder="Enter password again" required></label>
+        <button class="dla-settings-save" type="submit">Update Password <span>→</span></button>
+        <p class="dla-settings-status" id="dla-password-status" role="status" aria-live="polite"></p>
+      </form>
+      <a class="dla-settings-profile-link" href="#my-profile">Manage Personal Profile →</a>
+    </section>
+    <section class="dla-settings-card" aria-labelledby="dla-notification-settings-heading">
+      <div class="dla-settings-card-heading"><span>♧</span><div><h2 id="dla-notification-settings-heading">Notification Settings</h2><p>Choose which updates you want to receive in DLA.</p></div></div>
+      <div class="dla-notification-options">
+        <label class="dla-notification-option"><span><strong>Booking Updates</strong><small>Booking requests, confirmations and changes</small></span><input type="checkbox" data-notification-pref="booking_updates" checked><i></i></label>
+        <label class="dla-notification-option"><span><strong>Request Responses</strong><small>Replies to jobs or service requests you post</small></span><input type="checkbox" data-notification-pref="request_responses" checked><i></i></label>
+        <label class="dla-notification-option"><span><strong>New Messages</strong><small>Messages from customers and service providers</small></span><input type="checkbox" data-notification-pref="messages" checked><i></i></label>
+        <label class="dla-notification-option"><span><strong>Service Opportunities</strong><small>Relevant new requests and service matches</small></span><input type="checkbox" data-notification-pref="service_opportunities" checked><i></i></label>
+        <label class="dla-notification-option"><span><strong>Payment &amp; Transaction Updates</strong><small>Payment status, receipts and transaction alerts</small></span><input type="checkbox" data-notification-pref="payments" checked><i></i></label>
+        <label class="dla-notification-option"><span><strong>Account &amp; Security Alerts</strong><small>Important sign-in and account security activity</small></span><input type="checkbox" data-notification-pref="security_alerts" checked><i></i></label>
+        <label class="dla-notification-option"><span><strong>DLA News &amp; Promotions</strong><small>Product news, tips and promotional announcements</small></span><input type="checkbox" data-notification-pref="announcements"><i></i></label>
+      </div>
+      <p class="dla-settings-note" id="dla-notification-status" role="status" aria-live="polite">Your notification preferences are saved on this device.</p>
+    </section>
+    <section class="dla-settings-card" aria-labelledby="dla-language-settings-heading">
+      <div class="dla-settings-card-heading"><span>◎</span><div><h2 id="dla-language-settings-heading">Language Preferences</h2><p>Choose the language used for your DLA experience.</p></div></div>
+      <label class="dla-settings-language">Preferred language<select id="dla-settings-language"><option value="en">English</option><option value="bn">বাংলা</option></select></label>
+      <p class="dla-settings-note">The selected language preference is saved on this device.</p>
+    </section>
+  </div>
+</section>
 <section class="find-jobs-page" id="find-jobs" hidden aria-labelledby="find-jobs-title">
 <div class="jobs-shell"><div class="jobs-heading"><div><span class="jobs-eyebrow">GLOBAL OPPORTUNITIES</span><h1 id="find-jobs-title">Find jobs that fit <em>your life.</em></h1><p>Explore service requests posted by people around the world.</p></div><div class="jobs-live"><span></span> Live job board</div></div>
 <form class="jobs-filter-bar" id="jobs-filter-form"><label class="jobs-search-box"><span>⌕</span><input id="jobs-keyword" type="search" placeholder="Search jobs, skills or services" aria-label="Search jobs"></label>
