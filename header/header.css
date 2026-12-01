@@ -389,3 +389,33 @@ body{background:#F2F9FC;color:#243746}.brand-mark,.language-globe,.eyebrow,.mobi
  .site-header .mobile-panel-top{padding:2px 0 12px!important;margin-bottom:7px!important}
 }
 @media(max-width:860px) and (prefers-reduced-motion:reduce){.site-header .mobile-panel,.site-header .mobile-panel-backdrop{transition:none!important}}
+
+/* DLA desktop menu: anchored dropdown overlay; never changes page/card layout. */
+@media(min-width:861px){
+ .site-header.is-authenticated .mobile-panel{
+   position:fixed!important;
+   top:var(--dla-desktop-menu-top,90px)!important;
+   left:var(--dla-desktop-menu-left,28px)!important;
+   right:auto!important;bottom:auto!important;
+   width:min(360px,calc(100vw - 32px))!important;
+   height:auto!important;max-height:calc(100dvh - 112px)!important;min-height:0!important;
+   display:flex!important;flex-direction:column!important;gap:0!important;
+   overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+   padding:22px 20px 24px!important;
+   border:1px solid #DCEEF5!important;border-radius:17px!important;
+   box-shadow:0 18px 48px rgba(20,63,83,.19)!important;
+   background:#fff!important;
+   transform:translate3d(0,-8px,0)!important;opacity:0!important;
+   visibility:hidden!important;pointer-events:none!important;
+   transition:transform .2s ease,opacity .2s ease,visibility .2s ease!important;
+   z-index:101!important;will-change:transform,opacity;contain:layout paint;
+ }
+ .site-header.is-authenticated .mobile-panel.is-open{
+   transform:translate3d(0,0,0)!important;opacity:1!important;
+   visibility:visible!important;pointer-events:auto!important;
+ }
+ .site-header.is-authenticated .mobile-panel-backdrop{display:none!important}
+}
+@media(min-width:861px) and (prefers-reduced-motion:reduce){
+ .site-header.is-authenticated .mobile-panel{transition:none!important;will-change:auto}
+}
