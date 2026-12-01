@@ -168,9 +168,15 @@
     }
     async function editService(id){
       const {data,error}=await accountClient.from("dla_services").select("*").eq("id",id).eq("provider_id",accountUser.id).single();if(error||!data)return;
-      const {data:address}=await accountClient.from("dla_service_private_locations").select("*").eq("service_id",id).single();
+      const [{data:address},{data:geo}]=await Promise.all([
+        accountClient.from("dla_service_private_locations").select("*").eq("service_id",id).single(),
+        accountClient.from("dla_service_geo_private").select("latitude,longitude").eq("service_id",id).maybeSingle()
+      ]);
       editingServiceId=id;location.hash="offer-service";
       Object.entries({title:data.title,description:data.description,category:data.category,skills:data.skills,experience:data.experience,service_mode:data.service_mode,price:data.price,currency:data.currency,pricing_unit:data.pricing_unit,country:address?.country||data.country,address_line1:address?.address_line1,address_line2:address?.address_line2,city:address?.city||data.location_name,state_region:address?.state_region,district_county:address?.district_county,locality_village:address?.locality_village,thana_upazila:address?.thana_upazila,post_office:address?.post_office,postal_code:address?.postal_code}).forEach(([key,value])=>{if(value!==undefined&&value!==null&&serviceForm.elements[key])serviceForm.elements[key].value=value;});
+      serviceForm.elements.service_latitude.value=geo?.latitude??"";
+      serviceForm.elements.service_longitude.value=geo?.longitude??"";
+      const gpsStatus=mount.querySelector("#dla-service-gps-status");if(gpsStatus)gpsStatus.textContent=geo?"Saved private GPS location loaded. Capture again to update it.":"No GPS coordinates saved for this service yet.";
       existingServiceImages=Array.isArray(data.service_images)?data.service_images:[];renderExistingServiceImages();updateCountryFields();servicePage.querySelector("#dla-service-title").textContent="Edit Your Service";serviceForm.querySelector('[type="submit"]').innerHTML='Update & Publish <span>→</span>';serviceForm.dataset.initialized="true";showServiceStep(1);
     }
     async function toggleService(id,current){const next=current==="paused"?"active":"paused";const {error}=await accountClient.from("dla_services").update({status:next}).eq("id",id).eq("provider_id",accountUser.id);if(error)alert(error.message);else loadMyServices();}
