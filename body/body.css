@@ -503,3 +503,56 @@ body{background:#F2F9FC;color:#243746}.hero-section{background:radial-gradient(e
  .account-home .account-search-card{margin-bottom:15px;padding:17px 14px;border-radius:17px}
  .account-home .account-favorites{margin-bottom:21px;padding:17px 14px;border-radius:17px}
 }
+
+/* DLA account search refinements: warm Find action and instant query chips. */
+.account-home .account-search-card .hero-search.account-search-mode .hero-search-submit{background:#F8E7A5!important;color:#20252A!important;border:1px solid #EED987;box-shadow:0 5px 13px rgba(31,37,42,.08);font-weight:800}
+.account-home .account-search-card .hero-search.account-search-mode .hero-search-submit:hover{background:#F2D978!important;color:#15191D!important}
+.account-home .account-search-card .hero-search.account-search-mode .hero-popular{gap:9px}
+.account-home .account-search-card .hero-search.account-search-mode .hero-popular>span{color:#fff!important;font-size:0!important;letter-spacing:1px;font-weight:850}
+.account-home .account-search-card .hero-search.account-search-mode .hero-popular>span::after{content:"INSTANT QUERIES";font-size:9px}
+.account-home .account-search-card .hero-search.account-search-mode .hero-popular button{background:#F8E7A5!important;border:1px solid #EED987!important;color:#20252A!important;font-weight:750;padding:7px 12px;border-radius:20px}
+.account-home .account-search-card .hero-search.account-search-mode .hero-popular button:hover{background:#fff!important;border-color:#fff!important;color:#0877A5!important}
+
+/* Personal Profile page — header remains mounted above this content. */
+.dla-profile-page{min-height:calc(100vh - 82px);padding:36px 24px 76px;background:linear-gradient(180deg,#F2F9FC 0%,#fff 330px)}
+.dla-profile-page[hidden]{display:none!important}.dla-profile-shell{max-width:1040px;margin:0 auto}
+.dla-profile-intro{margin-bottom:23px}.dla-profile-back{display:inline-flex;margin-bottom:22px;color:#0877A5;font-size:12px;font-weight:750}
+.dla-profile-intro h1{margin:8px 0;color:#243746;font-size:clamp(28px,4vw,38px);letter-spacing:-1.2px}.dla-profile-intro p{margin:0;color:#71818A;font-size:13px;line-height:1.65}
+.dla-profile-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.dla-profile-tab{display:flex;align-items:center;gap:12px;min-height:68px;padding:13px 16px;border:1px solid #DCEEF5;border-radius:14px;background:#fff;color:#536875;text-align:left;font-size:12px;font-weight:750;cursor:pointer;transition:all .2s ease}
+.dla-profile-tab>span{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:10px;background:#EAF6FB;color:#0877A5;font-size:10px;font-weight:850}
+.dla-profile-tab:hover{border-color:#9DD8EB;transform:translateY(-1px)}.dla-profile-tab.is-active{border-color:#15A3D6;background:#F4FBFE;color:#0877A5;box-shadow:0 7px 20px rgba(24,100,130,.07)}.dla-profile-tab.is-active>span{background:#0877A5;color:#fff}
+.dla-profile-panel{padding:28px;border:1px solid #DCEEF5;border-radius:20px;background:#fff;box-shadow:0 12px 34px rgba(24,70,92,.065);animation:dlaProfileIn .24s ease both}.dla-profile-panel[hidden]{display:none!important}
+@keyframes dlaProfileIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.dla-profile-panel-heading{display:flex;align-items:center;gap:14px;padding-bottom:21px;margin-bottom:22px;border-bottom:1px solid #EAF1F4}
+.dla-profile-panel-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#EAF6FB;color:#0877A5;font-size:25px}
+.dla-profile-panel-heading h2{margin:0 0 5px;color:#243746;font-size:20px;letter-spacing:-.4px}.dla-profile-panel-heading p{margin:0;color:#71818A;font-size:11px}
+.dla-profile-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.dla-profile-form>label:not(.dla-upload-card):not(.dla-consent){display:flex;flex-direction:column;gap:8px;color:#354D5B;font-size:11px;font-weight:750}
+.dla-profile-form input:not([type=file]):not([type=checkbox]),.dla-profile-form select{width:100%;min-width:0;height:47px;padding:0 13px;border:1px solid #DCE8EE;border-radius:10px;background:#FBFDFE;color:#243746;font:500 12px "DM Sans","Hind Siliguri",sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
+.dla-profile-form input:focus,.dla-profile-form select:focus{border-color:#15A3D6;box-shadow:0 0 0 3px rgba(21,163,214,.12)}.dla-profile-form input::placeholder{color:#A0ADB4}
+.dla-profile-form-footer{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:18px;padding-top:6px}.dla-profile-form-footer p{max-width:440px;margin:0;color:#81919A;font-size:10px;line-height:1.6}
+.dla-profile-primary,.dla-profile-secondary{min-height:45px;padding:0 17px;border:0;border-radius:10px;background:#0877A5;color:#fff;font-size:11px;font-weight:800;cursor:pointer;transition:transform .18s,background .18s}
+.dla-profile-primary:hover,.dla-profile-secondary:hover{background:#075F85;transform:translateY(-1px)}.dla-profile-primary span{margin-left:12px}.dla-profile-primary:disabled,.dla-profile-secondary:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.dla-profile-status{grid-column:1/-1;margin:0;color:#0877A5;font-size:11px;line-height:1.5}
+.dla-profile-guidance{grid-column:1/-1;margin:0 0 20px;padding:16px 18px;border:1px solid #D8EDF5;border-radius:12px;background:#F3FAFD;color:#536875;font-size:11px;line-height:1.7}
+.dla-profile-guidance strong{color:#0877A5;font-size:12px}.dla-profile-guidance ul{margin:8px 0 0;padding-left:18px}.dla-profile-guidance p{margin:7px 0 0}
+.dla-verification-form{grid-template-columns:repeat(2,minmax(0,1fr))}.dla-upload-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.dla-upload-card{position:relative;min-height:145px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding:18px;border:1px dashed #A9D5E5;border-radius:13px;background:#F8FCFE;color:#354D5B;cursor:pointer}
+.dla-upload-card:hover{border-color:#15A3D6;background:#F0F9FC}.dla-upload-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#E4F4FA;color:#0877A5;font-size:20px}
+.dla-upload-card strong{font-size:12px}.dla-upload-card small{color:#81919A;font-size:10px}.dla-upload-card input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.dla-file-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#0877A5;font-size:10px;font-weight:700}
+.dla-live-camera{grid-column:1/-1;padding:18px;border:1px solid #DCEEF5;border-radius:15px;background:#FBFDFE}
+.dla-live-camera-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:13px}.dla-live-camera-heading strong{color:#243746;font-size:13px}.dla-live-camera-heading p{margin:5px 0 0;color:#81919A;font-size:10px}
+.dla-live-indicator{padding:6px 9px;border-radius:20px;background:#E8F7EF;color:#23804C;font-size:8px;font-weight:850;letter-spacing:.8px}
+.dla-camera-stage{position:relative;display:grid;place-items:center;min-height:270px;overflow:hidden;border-radius:13px;background:radial-gradient(ellipse at center,#28475A,#101F2B);color:#fff}
+.dla-camera-stage video,.dla-camera-stage img{display:block;width:100%;max-height:420px;aspect-ratio:4/3;object-fit:cover}
+.dla-camera-placeholder{display:flex;flex-direction:column;align-items:center;gap:9px;padding:30px;text-align:center}.dla-camera-placeholder>span{width:58px;height:58px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25);border-radius:50%;font-size:31px;color:#BFE8F7}
+.dla-camera-placeholder strong{font-size:12px}.dla-camera-placeholder small{color:#C2D2DB;font-size:10px}
+.dla-camera-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:13px}.dla-profile-secondary{min-height:38px;padding:0 14px;background:#E7F5FA;color:#0877A5}.dla-profile-secondary:hover{background:#D4EDF6;color:#075F85}
+.dla-profile-text-button{border:0;background:none;color:#0877A5;font-size:11px;font-weight:750;cursor:pointer}.dla-camera-status{margin:10px 0 0;color:#81919A;font-size:10px}
+.dla-consent{grid-column:1/-1;display:flex;align-items:flex-start;gap:10px;color:#536875;font-size:10px;line-height:1.6}.dla-consent input{width:16px;height:16px;flex:0 0 16px;margin:1px 0 0;accent-color:#0877A5}
+.dla-optional{color:#91A0A8;font-weight:500}.dla-profile-two-col{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:13px}.dla-address-upload{grid-column:1/-1;min-height:118px}
+.dla-profile-security-note{display:flex;align-items:center;gap:9px;margin:17px 4px 0;color:#81919A;font-size:10px;line-height:1.6}.dla-profile-security-note span{color:#0877A5;font-size:18px}
+@media(max-width:700px){.dla-profile-page{padding:25px 14px 52px}.dla-profile-back{margin-bottom:17px}.dla-profile-tabs{gap:6px}.dla-profile-tab{min-height:74px;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:10px;font-size:9px}.dla-profile-tab>span{width:25px;height:25px;flex-basis:25px;font-size:8px;border-radius:8px}.dla-profile-panel{padding:19px 15px;border-radius:16px}.dla-profile-panel-heading{gap:11px}.dla-profile-panel-heading h2{font-size:17px}.dla-profile-form,.dla-verification-form{grid-template-columns:1fr;gap:14px}.dla-profile-form-footer{align-items:stretch;flex-direction:column}.dla-profile-form-footer .dla-profile-primary{width:100%}.dla-upload-grid{grid-template-columns:1fr}.dla-camera-stage{min-height:220px}.dla-profile-two-col{grid-template-columns:1fr}.dla-profile-primary{width:100%}}
+@media(prefers-reduced-motion:reduce){.dla-profile-panel,.dla-profile-tab{animation:none;transition:none}}
