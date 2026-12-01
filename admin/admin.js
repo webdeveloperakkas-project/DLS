@@ -40,7 +40,7 @@ async function start(){
 $("#login-form").addEventListener("submit",async e=>{e.preventDefault();if(needConfig())return;if(!db){$("#login-notice").textContent="Supabase is still connecting. Please refresh and try again.";return;}const f=new FormData(e.currentTarget);const {data,error}=await db.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){$("#login-notice").textContent=error.message;return;}const {data:admin,error:roleError}=await db.from("dla_admins").select("user_id").eq("user_id",data.user.id).maybeSingle();if(roleError||!admin){await db.auth.signOut();$("#login-notice").textContent="This account does not have DLA administrator permission.";return;}showApp(data.user);});
 $("#logout").addEventListener("click",async()=>{await db.auth.signOut();location.reload();});
 const serviceViews=["find-services","post-request","offer-service","my-services","my-bookings"];
-const viewTitles={overview:"Overview",categories:"Header categories",languages:"Languages",media:"Image library",content:"Site content","find-services":"Find Services","post-request":"Post a Request","offer-service":"Offer a Service","my-services":"My Services","my-bookings":"My Bookings"};
+const viewTitles={overview:"Overview",categories:"Header categories",languages:"Languages",media:"Image library",content:"Site content","find-services":"Find Services","post-request":"Post a Request","offer-service":"Post a Service","my-services":"My Services","my-bookings":"My Bookings"};
 function navigate(view){
  $$(".view").forEach(v=>v.hidden=v.id!=="view-"+view);
  if(view==="find-services")loadServiceCategories();
