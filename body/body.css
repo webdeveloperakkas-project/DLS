@@ -634,3 +634,6 @@ body.dla-preview-open{overflow:hidden}
 .dla-service-step-actions button,.dla-service-final-actions button{min-height:40px}
 .dla-service-actions{padding-top:15px;border-top:1px solid #edf2ee}
 @media(max-width:640px){.dla-service-stepper{gap:5px;padding:12px 9px}.dla-service-stepper button{gap:5px;flex-direction:column;text-align:center;flex:1}.dla-service-stepper button span{flex-basis:27px;width:27px;height:27px}.dla-service-stepper button b{font-size:9px;white-space:normal;line-height:1.3}.dla-service-stepper>i{min-width:8px;align-self:center}.dla-service-step-actions,.dla-service-final-actions{gap:8px}.dla-service-step-actions button,.dla-service-final-actions button{flex:1;padding:11px 9px}.dla-service-preview-dialog{padding:16px;border-radius:14px}.dla-service-preview-content dl{grid-template-columns:1fr}.dla-service-image-preview figure,.dla-service-image-preview img{width:88px}.dla-service-image-preview img{height:68px}}
+
+/* DLA dynamic categories and private GPS capture */
+.dla-service-gps-control{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.dla-service-gps-control span{flex:1;min-width:220px;color:#71818b;font-size:12px;line-height:1.5}.account-category-loading{grid-column:1/-1;color:inherit;font-size:13px;padding:12px}
