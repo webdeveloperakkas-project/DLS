@@ -1,5 +1,25 @@
 <section class="account-home" id="account-home" hidden aria-labelledby="account-home-title">
   <div class="account-home-shell">
+    <section class="account-welcome" aria-labelledby="account-welcome-title">
+      <div class="account-welcome-copy">
+        <span class="account-eyebrow">WELCOME TO DLA</span>
+        <h1 id="account-welcome-title">Good day!</h1>
+        <p>Find the service you need for a simpler, easier day.</p>
+      </div>
+    </section>
+    <section class="account-favorites" aria-labelledby="account-favorites-title">
+      <div class="account-favorites-heading">
+        <div><span class="account-eyebrow">QUICK DISCOVERY</span><h2 id="account-favorites-title">Favorite Services</h2><p>Choose a category to see matching services and requests below.</p></div>
+      </div>
+      <div class="account-favorite-grid" id="account-favorite-grid" role="group" aria-label="Choose a favorite service category">
+        <button class="account-favorite-card" type="button" data-favorite-category="Home & Repairs" aria-pressed="false"><span class="account-favorite-check" aria-hidden="true">✓</span><span class="account-favorite-icon">⌂</span><strong>Home &amp; Repairs</strong><small>Home care and fixes</small></button>
+        <button class="account-favorite-card" type="button" data-favorite-category="Elderly & Family Care" aria-pressed="false"><span class="account-favorite-check" aria-hidden="true">✓</span><span class="account-favorite-icon">♡</span><strong>Elderly &amp; Family Care</strong><small>Support for loved ones</small></button>
+        <button class="account-favorite-card" type="button" data-favorite-category="Shopping & Errands" aria-pressed="false"><span class="account-favorite-check" aria-hidden="true">✓</span><span class="account-favorite-icon">▣</span><strong>Shopping &amp; Errands</strong><small>Everyday tasks and errands</small></button>
+        <button class="account-favorite-card" type="button" data-favorite-category="Personal Assistant" aria-pressed="false"><span class="account-favorite-check" aria-hidden="true">✓</span><span class="account-favorite-icon">✦</span><strong>Personal Assistant</strong><small>A helping hand each day</small></button>
+        <button class="account-favorite-card" type="button" data-favorite-category="Companion Support" aria-pressed="false"><span class="account-favorite-check" aria-hidden="true">✓</span><span class="account-favorite-icon">◎</span><strong>Companion Support</strong><small>Company and practical help</small></button>
+        <button class="account-favorite-card" type="button" data-favorite-category="Daily Life Assistance" aria-pressed="false"><span class="account-favorite-check" aria-hidden="true">✓</span><span class="account-favorite-icon">✳</span><strong>Daily Life Assistance</strong><small>Flexible everyday support</small></button>
+      </div>
+    </section>
     <div class="account-search-slot" id="account-search-slot"></div>
     <div class="account-feed-heading"><div><span class="account-eyebrow">DISCOVER ON DLA</span><h2>Services &amp; Job Posts</h2><p id="account-feed-count">Loading the latest posts…</p></div><a href="#find-jobs" class="account-all-jobs">Explore job board →</a></div>
     <div class="account-post-grid" id="account-post-grid" aria-live="polite"><div class="account-feed-loading">Loading services and opportunities…</div></div>

@@ -369,3 +369,26 @@ body{background:#F2F9FC;color:#243746}.hero-section{background:radial-gradient(e
 
 /* Keep the DLA hero clean: remove decorative ring outlines above the hero content. */
 .hero-section::before,.hero-section::after{content:none!important;display:none!important}
+
+/* Signed-in dashboard: welcome, single-select favorite categories and live category filtering */
+.account-welcome{max-width:1240px;margin:0 auto 23px;padding:2px 0 0}
+.account-welcome-copy h1{margin:7px 0 6px;color:#243746;font-size:clamp(25px,3vw,34px);line-height:1.2;letter-spacing:-.8px}
+.account-welcome-copy p{margin:0;color:#647985;font-size:13px;line-height:1.6}
+.account-eyebrow{color:#0877A5;font-size:9px;font-weight:800;letter-spacing:1.45px}
+.account-favorites{max-width:1240px;margin:0 auto 24px}
+.account-favorites-heading{margin-bottom:13px}
+.account-favorites-heading h2{margin:5px 0 4px;color:#243746;font-size:19px;letter-spacing:-.35px}
+.account-favorites-heading p{margin:0;color:#71818A;font-size:11px;line-height:1.5}
+.account-favorite-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.account-favorite-card{position:relative;display:flex;min-width:0;min-height:125px;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:15px 12px 13px;border:1px solid #DCEEF5;border-radius:14px;background:#fff;color:#243746;text-align:left;cursor:pointer;box-shadow:0 6px 18px rgba(24,70,92,.035);transition:border-color .2s ease,background .2s ease,box-shadow .2s ease,transform .2s ease}
+.account-favorite-card:hover{transform:translateY(-2px);border-color:#9DD8EB;box-shadow:0 10px 23px rgba(24,70,92,.08)}
+.account-favorite-check{position:absolute;top:10px;right:10px;width:20px;height:20px;display:grid;place-items:center;border:1.5px solid #B8CBD3;border-radius:50%;background:#fff;color:transparent;font-size:12px;font-weight:900;transition:all .2s ease}
+.account-favorite-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#E7F5FA;color:#0877A5;font-size:18px}
+.account-favorite-card strong{max-width:100%;font-size:11px;line-height:1.35}
+.account-favorite-card small{color:#81919A;font-size:9px;line-height:1.35}
+.account-favorite-card.is-selected{border-color:#15A3D6;background:#F3FBFE;box-shadow:0 0 0 2px rgba(21,163,214,.11),0 9px 22px rgba(24,100,130,.08)}
+.account-favorite-card.is-selected .account-favorite-check{border-color:#15A3D6;background:#15A3D6;color:#fff}
+.account-favorite-card.is-selected .account-favorite-icon{background:#D9F1FA;color:#0877A5}
+@media(max-width:1050px){.account-favorite-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.account-welcome{margin-bottom:20px}.account-welcome-copy h1{font-size:26px}.account-welcome-copy p{font-size:11px}.account-favorites{margin-bottom:19px}.account-favorite-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.account-favorite-card{min-height:112px;padding:13px 11px}.account-favorite-card strong{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.account-favorite-card,.account-favorite-check{transition:none}}

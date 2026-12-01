@@ -33,7 +33,7 @@
     const jobsPage = mount.querySelector(".find-jobs-page");
     const homePage = mount.querySelector(".home-page");
     const accountHome=mount.querySelector("#account-home");
-    let accountPosts=[],accountVisible=10,accountUser=null;
+    let accountPosts=[],accountVisible=10,accountUser=null,selectedFavoriteCategory="";
     const accountClient=cmsConfig.url&&cmsConfig.anonKey&&window.supabase?window.dlaGetClient():null;
     const form = mount.querySelector("#service-search");
     const originalSearchParent=form.parentElement;
@@ -45,9 +45,9 @@
     function renderAccountPosts(){
       const grid=mount.querySelector("#account-post-grid");if(!grid)return;
       const keyword=form.elements.service.value.trim().toLowerCase(),loc=form.elements.location.value.trim().toLowerCase();
-      const filtered=accountPosts.filter(p=>(!keyword||[p.title,p.description,p.category,p.location_name,p.country].join(" ").toLowerCase().includes(keyword))&&(!loc||[p.location_name,p.country].join(" ").toLowerCase().includes(loc)));
+      const filtered=accountPosts.filter(p=>(!selectedFavoriteCategory||String(p.category||"").trim().toLowerCase()===selectedFavoriteCategory.toLowerCase())&&(!keyword||[p.title,p.description,p.category,p.location_name,p.country].join(" ").toLowerCase().includes(keyword))&&(!loc||[p.location_name,p.country].join(" ").toLowerCase().includes(loc)));
       const visible=filtered.slice(0,accountVisible);
-      mount.querySelector("#account-feed-count").textContent="Showing "+visible.length+" of "+filtered.length+" matching posts";
+      mount.querySelector("#account-feed-count").textContent="Showing "+visible.length+" of "+filtered.length+" matching posts"+(selectedFavoriteCategory?" in "+selectedFavoriteCategory:"");
       grid.innerHTML=visible.length?visible.map(p=>'<button class="account-post-card" type="button" data-account-post="'+accountSafe(p.id)+'" data-account-kind="'+p.kind+'"><div class="account-post-top"><span class="account-post-type '+(p.kind==="service"?"is-service":"is-job")+'">'+(p.kind==="service"?"Service Offered":"Job Request")+'</span><span class="account-post-date">'+accountSafe(p.dateLabel)+'</span></div><h3>'+accountSafe(p.title)+'</h3><p class="account-post-description">'+accountSafe((p.description||"").slice(0,150))+(String(p.description||"").length>150?"…":"")+'</p><div class="account-post-meta"><span>⌖ '+accountSafe([p.location_name,p.country].filter(Boolean).join(", ")||"Location not specified")+'</span>'+(p.priceLabel?'<b>'+accountSafe(p.priceLabel)+'</b>':"")+'</div><span class="account-post-link">View details <b>→</b></span></button>').join(""):'<div class="account-feed-empty"><strong>No matching posts found</strong><p>Try another keyword or filter to discover more on DLA.</p></div>';
       grid.querySelectorAll("[data-account-post]").forEach(card=>card.addEventListener("click",()=>showAccountDetail(card.dataset.accountPost,card.dataset.accountKind)));
       const more=mount.querySelector("#account-load-more");more.hidden=filtered.length<=accountVisible;
@@ -71,7 +71,26 @@
       renderAccountPosts();
     }
     mount.querySelector("#account-load-more").addEventListener("click",()=>{accountVisible+=10;renderAccountPosts();});
-    function setAccountState(user){accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";accountHome.hidden=!signed||authRoute;homePage.hidden=authRoute||signed||route==="find-jobs";jobsPage.hidden=authRoute||route!=="find-jobs";moveSearchForAccount(signed);if(signed&&!accountPosts.length)loadAccountPosts();}
+    mount.querySelectorAll("[data-favorite-category]").forEach(card=>card.addEventListener("click",()=>{
+      const category=card.dataset.favoriteCategory||"";
+      selectedFavoriteCategory=selectedFavoriteCategory===category?"":category;
+      mount.querySelectorAll("[data-favorite-category]").forEach(item=>{
+        const active=item.dataset.favoriteCategory===selectedFavoriteCategory;
+        item.classList.toggle("is-selected",active);
+        item.setAttribute("aria-pressed",String(active));
+      });
+      accountVisible=10;
+      renderAccountPosts();
+    }));
+    function updateAccountWelcome(user){
+      const heading=mount.querySelector("#account-welcome-title");
+      if(!heading)return;
+      const hour=new Date().getHours();
+      const greeting=hour<12?"Good Morning":hour<17?"Good Afternoon":hour<21?"Good Evening":"Good Evening";
+      const metadataName=user?.user_metadata?.full_name||user?.user_metadata?.name||user?.email?.split("@")[0]||"there";
+      heading.textContent=greeting+", "+metadataName+"!";
+    }
+    function setAccountState(user){accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";accountHome.hidden=!signed||authRoute;homePage.hidden=authRoute||signed||route==="find-jobs";jobsPage.hidden=authRoute||route!=="find-jobs";moveSearchForAccount(signed);if(signed){updateAccountWelcome(user);if(!accountPosts.length)loadAccountPosts();}}
     window.addEventListener("dla:auth-state",e=>setAccountState(e.detail?.user||null));
     if(window.DLA_CURRENT_USER)setAccountState(window.DLA_CURRENT_USER);
 
