@@ -211,3 +211,40 @@ body{background:#F2F9FC;color:#243746}.brand-mark,.language-globe,.eyebrow,.mobi
  .site-header.is-authenticated .header-inner{gap:clamp(10px,1.35vw,20px)}
  .site-header.is-authenticated .nav-link{font-size:11px}
 }
+
+
+/* Authenticated desktop: retain the DLA identity and move navigation into a drawer. */
+.desktop-menu-toggle{display:none}
+.desktop-menu-toggle span{display:block;width:17px;height:2px;border-radius:3px;background:#0877A5}
+@media(min-width:861px){
+ .site-header.is-authenticated .header-inner{height:82px;gap:18px;justify-content:flex-start;padding:0 28px}
+ .site-header.is-authenticated .desktop-menu-toggle{display:flex;order:0;flex:0 0 40px;width:40px;height:40px;align-items:center;justify-content:center;flex-direction:column;gap:5px;border:1px solid #DCEEF5;border-radius:11px;background:#fff;cursor:pointer}
+ .site-header.is-authenticated .desktop-menu-toggle:hover{background:#E7F5FA;border-color:#B9DFED}
+ .site-header.is-authenticated .mobile-menu-toggle{display:none!important}
+ .site-header.is-authenticated .brand{order:1}
+ .site-header.is-authenticated .desktop-nav{display:none!important}
+ .site-header.is-authenticated .header-actions{display:flex!important;order:2;margin-left:auto}
+ .site-header.is-authenticated .header-actions .login-link,.site-header.is-authenticated .header-actions .signup-button{display:none!important}
+ .site-header.is-authenticated .account-header-tools{display:flex!important;order:3;margin-left:14px}
+ .site-header.is-authenticated .mobile-header-actions{display:none!important}
+ .site-header.is-authenticated .mobile-panel{display:flex!important;position:fixed;top:0;left:0;right:auto;bottom:0;width:min(360px,88vw);height:100dvh;max-height:100dvh;padding:24px 22px;overflow:auto;border:0;border-radius:0 18px 18px 0;box-shadow:14px 0 44px rgba(24,70,92,.18);transform:translateX(-105%);visibility:hidden;pointer-events:none;transition:transform .32s ease,visibility .32s ease;z-index:61}
+ .site-header.is-authenticated .mobile-panel.is-open{transform:translateX(0);visibility:visible;pointer-events:auto}
+ .site-header.is-authenticated .mobile-panel-backdrop{display:block;position:fixed;inset:0;background:rgba(21,43,55,.34);opacity:0;visibility:hidden;pointer-events:none;z-index:60;transition:opacity .32s ease,visibility .32s ease}
+ .site-header.is-authenticated .mobile-panel-backdrop.is-open{opacity:1;visibility:visible;pointer-events:auto}
+}
+@media(max-width:860px){
+ .desktop-menu-toggle{display:none!important}
+ .site-header.is-authenticated .mobile-menu-toggle{display:flex!important}
+ .site-header.is-authenticated .mobile-panel{display:flex!important;position:fixed;top:0;left:0;right:auto;bottom:0;width:min(340px,88vw);height:100dvh;max-height:100dvh;padding:22px 20px 24px;border-radius:0 18px 18px 0;transform:translateX(-105%);visibility:hidden;pointer-events:none;transition:transform .32s ease,visibility .32s ease;z-index:61}
+ .site-header.is-authenticated .mobile-panel.is-open{transform:translateX(0);visibility:visible;pointer-events:auto}
+ .site-header.is-authenticated .mobile-panel-backdrop{display:block;position:fixed;inset:0;background:rgba(21,43,55,.34);opacity:0;visibility:hidden;pointer-events:none;z-index:60;transition:opacity .32s ease,visibility .32s ease}
+ .site-header.is-authenticated .mobile-panel-backdrop.is-open{opacity:1;visibility:visible;pointer-events:auto}
+ .site-header.is-authenticated .mobile-panel-actions{display:none!important}
+ .site-header.is-authenticated .mobile-panel>.mobile-find-jobs-link,.site-header.is-authenticated .mobile-panel>.mobile-category-trigger,.site-header.is-authenticated .mobile-panel>.mobile-category-list,.site-header.is-authenticated .mobile-panel>a:not(.account-mobile-links a){display:flex!important}
+ .site-header.is-authenticated .account-mobile-links{display:flex!important;flex-direction:column;gap:3px;padding:14px 0;border-top:1px solid #DCEEF5}
+ .site-header.is-authenticated .account-mobile-links a{display:block;padding:11px 12px;border-radius:9px}
+ .site-header.is-authenticated .account-mobile-links .profile-logout{display:block;margin-top:8px;padding:12px;border:0;border-radius:9px;background:#FFF0EE;color:#B23B31;text-align:left;font-weight:750}
+ .site-header.is-authenticated .header-actions{display:none!important}
+ .site-header.is-authenticated .account-header-tools{display:flex!important;order:3;margin-left:auto;gap:7px}
+ .site-header.is-authenticated .profile-menu{margin-left:0}
+}

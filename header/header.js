@@ -67,6 +67,7 @@
     mount.addEventListener("click",async event=>{const logout=event.target.closest("[data-dla-logout]");if(!logout)return;const cfg=window.DLA_SUPABASE_CONFIG||{};if(!cfg.url||!cfg.anonKey||!window.supabase)return;const client=window.dlaGetClient();const {error}=await client.auth.signOut();if(error)alert(error.message);else{window.DLA_CURRENT_USER=null;window.dispatchEvent(new CustomEvent("dla:auth-state",{detail:{user:null}}));location.hash="";}});
     const menu = mount.querySelector(".mega-menu");
     const mobileToggle = mount.querySelector(".mobile-menu-toggle");
+    const desktopToggle = mount.querySelector(".desktop-menu-toggle");
     const mobilePanel = mount.querySelector(".mobile-panel");
     const mobileClose = mount.querySelector(".mobile-close");
     const mobileBackdrop = mount.querySelector(".mobile-panel-backdrop");
@@ -91,15 +92,18 @@
       mobileBackdrop.classList.toggle("is-open",open);
       mobileToggle.setAttribute("aria-expanded",String(open));
       mobileToggle.setAttribute("aria-label",open?"Close menu":"Open menu");
+      desktopToggle?.setAttribute("aria-expanded",String(open));
+      desktopToggle?.setAttribute("aria-label",open?"Close account menu":"Open account menu");
       document.body.classList.toggle("menu-open",open);
     };
     mobilePanel.inert = !mobilePanel.classList.contains("is-open");
     mobileToggle.addEventListener("click", () => setMobile(!mobilePanel.classList.contains("is-open")));
+    desktopToggle?.addEventListener("click", () => setMobile(!mobilePanel.classList.contains("is-open")));
     mobileClose.addEventListener("click", () => setMobile(false));
     mobileBackdrop.addEventListener("click", () => setMobile(false));
     document.addEventListener("click", event => {
       if (!mobilePanel.classList.contains("is-open")) return;
-      if (mobilePanel.contains(event.target) || mobileToggle.contains(event.target)) return;
+      if (mobilePanel.contains(event.target) || mobileToggle.contains(event.target) || desktopToggle?.contains(event.target)) return;
       setMobile(false);
     });
     mobileCat.addEventListener("click", () => { const open = mobileCatList.hidden; mobileCatList.hidden = !open; mobileCat.setAttribute("aria-expanded",String(open)); mobileCat.querySelector("span").textContent = "＋"; });
