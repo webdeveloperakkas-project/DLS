@@ -419,3 +419,5 @@ body{background:#F2F9FC;color:#243746}.brand-mark,.language-globe,.eyebrow,.mobi
 @media(min-width:861px) and (prefers-reduced-motion:reduce){
  .site-header.is-authenticated .mobile-panel{transition:none!important;will-change:auto}
 }
+
+.profile-avatar-fallback{width:100%;height:100%;display:grid;place-items:center;font-size:0;color:#0877A5;background:#EAF6FB}.profile-avatar-fallback svg{width:23px;height:23px;display:block}.profile-avatar-fallback[hidden]{display:none!important}
