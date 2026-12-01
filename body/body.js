@@ -71,13 +71,13 @@
       renderAccountPosts();
     }
     mount.querySelector("#account-load-more").addEventListener("click",()=>{accountVisible+=10;renderAccountPosts();});
-    function setAccountState(user){accountUser=user||null;const signed=!!user;accountHome.hidden=!signed;homePage.hidden=signed||location.hash.split("?")[0]==="#find-jobs";moveSearchForAccount(signed);if(signed&&!accountPosts.length)loadAccountPosts();}
+    function setAccountState(user){accountUser=user||null;const signed=!!user;const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const authRoute=route==="login"||route==="signup";accountHome.hidden=!signed||authRoute;homePage.hidden=authRoute||signed||route==="find-jobs";jobsPage.hidden=authRoute||route!=="find-jobs";moveSearchForAccount(signed);if(signed&&!accountPosts.length)loadAccountPosts();}
     window.addEventListener("dla:auth-state",e=>setAccountState(e.detail?.user||null));
     if(window.DLA_CURRENT_USER)setAccountState(window.DLA_CURRENT_USER);
 
     let jobsInitialized=false,jobsMap=null,allJobs=[],jobMarkers=new Map();
     const safeText=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    const showRoute=()=>{const isJobs=location.hash.split("?")[0]==="#find-jobs";jobsPage.hidden=!isJobs;homePage.hidden=!!accountUser||isJobs;accountHome.hidden=!accountUser||isJobs;if(isJobs&&!jobsInitialized){jobsInitialized=true;initJobs();}if(isJobs&&jobsMap)setTimeout(()=>jobsMap.invalidateSize(),120);};
+    const showRoute=()=>{const route=location.hash.replace(/^#/,"").split("?")[0].toLowerCase();const isAuth=route==="login"||route==="signup";const isJobs=route==="find-jobs";jobsPage.hidden=isAuth||!isJobs;homePage.hidden=isAuth||!!accountUser||isJobs;accountHome.hidden=isAuth||!accountUser||isJobs;if(isJobs&&!jobsInitialized){jobsInitialized=true;initJobs();}if(isJobs&&jobsMap)setTimeout(()=>jobsMap.invalidateSize(),120);};
     window.addEventListener("hashchange",showRoute);showRoute();
     async function initJobs(){
       const list=mount.querySelector("#jobs-list"),count=mount.querySelector("#jobs-result-count"),mapCount=mount.querySelector("#jobs-map-total");
