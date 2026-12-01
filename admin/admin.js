@@ -42,7 +42,7 @@ $("#logout").addEventListener("click",async()=>{await db.auth.signOut();location
 const serviceViews=["find-services","post-request","offer-service","my-services","my-bookings"];
 const viewTitles={overview:"Overview",categories:"Header categories",languages:"Languages",media:"Image library",content:"Site content","find-services":"Find Services","post-request":"Post a Request","offer-service":"Offer a Service","my-services":"My Services","my-bookings":"My Bookings"};
 function navigate(view){
- $(".view").forEach(v=>v.hidden=v.id!=="view-"+view);
+ $$(".view").forEach(v=>v.hidden=v.id!=="view-"+view);
  if(view==="find-services")loadServiceCategories();
  $$(".side-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  $$(".side-sublink").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
@@ -70,8 +70,8 @@ async function loadServiceCategories(){
   const {data:rows,error}=await db.from("dla_service_categories").select("*").order("sort_order",{ascending:true}).order("name",{ascending:true});
   if(error)throw error;
   $("#service-category-list").innerHTML=rows.length?rows.map(x=>'<div class="data-row"><span class="mini-icon">'+esc(x.icon||"◈")+'</span><div class="row-main"><b>'+esc(x.name)+'</b><small>'+esc(x.description||"")+'</small></div><span class="status '+(x.is_active?"":"off")+'">'+(x.is_active?"Active":"Disabled")+'</span><span class="status '+(x.is_featured?"":"off")+'">'+(x.is_featured?"Featured":"Not featured")+'</span><div class="row-actions"><button class="small-btn" data-edit-service-category="'+x.id+'">Edit</button><button class="small-btn danger" data-delete-service-category="'+x.id+'">Disable</button></div></div>').join(""):'<div class="empty">No service categories yet.</div>';
-  $("[data-edit-service-category]").forEach(b=>b.onclick=()=>editServiceCategory(rows.find(x=>x.id===b.dataset.editServiceCategory)));
-  $("[data-delete-service-category]").forEach(b=>b.onclick=async()=>{if(!confirm("Disable this service category? Existing service posts are retained."))return;const {error}=await db.from("dla_service_categories").update({is_active:false,is_featured:false,updated_at:new Date().toISOString()}).eq("id",b.dataset.deleteServiceCategory);if(error)say(error.message,true);else{say("Service category disabled. Existing service records are preserved.");loadServiceCategories();}});
+  $$("[data-edit-service-category]").forEach(b=>b.onclick=()=>editServiceCategory(rows.find(x=>x.id===b.dataset.editServiceCategory)));
+  $$("[data-delete-service-category]").forEach(b=>b.onclick=async()=>{if(!confirm("Disable this service category? Existing service posts are retained."))return;const {error}=await db.from("dla_service_categories").update({is_active:false,is_featured:false,updated_at:new Date().toISOString()}).eq("id",b.dataset.deleteServiceCategory);if(error)say(error.message,true);else{say("Service category disabled. Existing service records are preserved.");loadServiceCategories();}});
  }catch(e){say("Could not load service categories. Apply the Find Services GPS migration: "+e.message,true);}
 }
 function editServiceCategory(row){
@@ -161,7 +161,7 @@ async function openServiceDetail(id){
  $("#service-detail-title").textContent=row.title||"Service details";
  $("#service-detail-dialog").showModal();
  $("#service-edit-form").onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));const servicePatch={title:d.title,category:d.category,description:d.description,skills:d.skills,experience:d.experience,price:Number(d.price)||0,currency:d.currency,pricing_unit:d.pricing_unit,service_mode:d.service_mode,reviewer_note:d.reviewer_note};const {error}=await db.from("dla_services").update(servicePatch).eq("id",id);if(error){say("Could not save service: "+error.message,true);return;}const privatePatch={provider_id:row.provider_id,address_line1:d.address_line1,address_line2:d.address_line2,city:d.city,state_region:d.state_region,district_county:d.district_county,locality_village:d.locality_village,thana_upazila:d.thana_upazila,post_office:d.post_office,postal_code:d.postal_code,country:d.country};const savedLoc=await db.from("dla_service_private_locations").upsert({service_id:id,...privatePatch},{onConflict:"service_id"});if(savedLoc.error){say("Service saved, but private location failed: "+savedLoc.error.message,true);return;}say("Service details updated.");await loadServices();openServiceDetail(id);};
- $("[data-review-action]").forEach(b=>b.onclick=()=>reviewService(id,b.dataset.reviewAction,$("#service-edit-form").elements.reviewer_note.value));
+ $$("[data-review-action]").forEach(b=>b.onclick=()=>reviewService(id,b.dataset.reviewAction,$("#service-edit-form").elements.reviewer_note.value));
  $("[data-service-delete]").onclick=async()=>{if(!confirm("Permanently delete this service and its private location? This cannot be undone."))return;const {error}=await db.from("dla_services").delete().eq("id",id);if(error){say("Delete failed: "+error.message,true);return;}$("#service-detail-dialog").close();say("Service deleted.");loadServices();};
 }
 async function reviewService(id,status,note){
