@@ -78,7 +78,7 @@
     trigger.addEventListener("click", () => { menu.hidden = !menu.hidden; trigger.setAttribute("aria-expanded",String(!menu.hidden)); });
     document.addEventListener("click", e => { if (!e.target.closest(".nav-category-wrap")) closeDesktop(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDesktop(); setMobile(false); } });
-    const positionDesktopPanel = () => { if (!desktopToggle || !mobilePanel || !window.matchMedia("(min-width: 861px)").matches) return; const rect=desktopToggle.getBoundingClientRect(); const width=Math.min(340,window.innerWidth-32); const left=Math.max(16,Math.min(rect.left,window.innerWidth-width-16)); mobilePanel.style.left=left+"px"; mobilePanel.style.top=(rect.bottom+9)+"px"; };
+    const positionDesktopPanel = () => { if (!desktopToggle || !mobilePanel || !window.matchMedia("(min-width: 861px)").matches) return; const rect=desktopToggle.getBoundingClientRect(); const width=Math.min(340,window.innerWidth-32); const left=Math.max(16,Math.min(rect.left,window.innerWidth-width-16)); mobilePanel.style.setProperty("--dla-desktop-menu-left",left+"px"); mobilePanel.style.setProperty("--dla-desktop-menu-top",(rect.bottom+9)+"px"); };
     const setMobile = open => {
       if (open) {
         positionDesktopPanel();
