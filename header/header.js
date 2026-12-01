@@ -72,7 +72,7 @@
       if(mobileLanguage)mobileLanguage.value=code;
       const option=languageOptions.find(item=>item[0]===code);
       const button=mount.querySelector(".language-switch");
-      if(button&&option){button.querySelector(".lang-current").textContent=code.toUpperCase();button.querySelector(".lang-other").textContent=option[1].replace(/^\\S+\\s/,"");}
+      if(button&&option){button.querySelector(".lang-current").textContent=code.toUpperCase();button.querySelector(".lang-other").textContent=option[1].replace(/^\S+\s/,"");}
     });
     window.addEventListener("dla:auth-state",event=>updateProfile(event.detail?.user||null));
     window.addEventListener("dla:auth-state",event=>{const signed=!!event.detail?.user;mount.querySelector(".site-header")?.classList.toggle("is-authenticated",signed);mount.querySelector(".account-header-tools")?.toggleAttribute("hidden",!signed);mount.querySelector(".account-mobile-links")?.toggleAttribute("hidden",!signed);});
@@ -86,8 +86,6 @@
     const mobilePanel = mount.querySelector(".mobile-panel");
     const mobileClose = mount.querySelector(".mobile-close");
     const mobileBackdrop = mount.querySelector(".mobile-panel-backdrop");
-    const mobileCat = mount.querySelector(".mobile-category-trigger");
-    const mobileCatList = mount.querySelector(".mobile-category-list");
     const closeDesktop = () => { menu.hidden = true; trigger.setAttribute("aria-expanded","false"); };
     trigger.addEventListener("click", () => { menu.hidden = !menu.hidden; trigger.setAttribute("aria-expanded",String(!menu.hidden)); });
     document.addEventListener("click", e => { if (!e.target.closest(".nav-category-wrap")) closeDesktop(); });
@@ -100,9 +98,6 @@
         mobilePanel.removeAttribute("inert");
         mobilePanel.setAttribute("aria-hidden","false");
       } else {
-        mobileCatList.hidden = true;
-        mobileCat.setAttribute("aria-expanded","false");
-        mobileCat.querySelector("span").textContent = "＋";
         if (mobilePanel.contains(document.activeElement)) { if (window.matchMedia("(min-width: 861px)").matches && desktopToggle) desktopToggle.focus(); else mobileToggle.focus(); }
         mobilePanel.inert = true;
         mobilePanel.setAttribute("inert","");
@@ -127,7 +122,6 @@
       if (mobilePanel.contains(event.target) || mobileToggle.contains(event.target) || desktopToggle?.contains(event.target)) return;
       setMobile(false);
     });
-    mobileCat.addEventListener("click", () => { const open = mobileCatList.hidden; mobileCatList.hidden = !open; mobileCat.setAttribute("aria-expanded",String(open)); mobileCat.querySelector("span").textContent = open ? "−" : "＋"; });
     mobilePanel.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMobile(false)));
     if (!cmsClient) mount.querySelector(".language-switch").addEventListener("click", e => { const btn=e.currentTarget; const isEn=btn.querySelector(".lang-current").textContent==="EN"; btn.querySelector(".lang-current").textContent=isEn?"BN":"EN"; btn.querySelector(".lang-other").textContent=isEn?"English":"বাংলা"; });
   }).catch(err => console.error(err));
